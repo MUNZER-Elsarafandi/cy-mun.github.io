@@ -124,6 +124,16 @@ pre{white-space:pre-wrap;word-break:break-word;max-height:200px;overflow:auto;fo
 @media(min-width:1200px) and (max-height:900px){main{width:min(95%,calc((100dvh - 220px) * 1.7778 + clamp(294px,23.5vw,360px) + 24px))}}
 @media(max-width:635px){.floating{top:auto;bottom:8px}.monitor{top:auto;bottom:8px}.viewport #toast{bottom:51px;max-width:90%}#clock{bottom:auto;top:8px;left:8px}.viewport #toast{font-size:.77rem}#start,#record{min-height:42px}}
 
+.modes{display:flex;gap:6px;padding:4px;border-radius:14px;background:#121921;margin-bottom:12px;border:1px solid #25313a}
+.modes button{flex:1;background:transparent;color:var(--muted);padding:8px 3px;border-radius:10px;font-size:.95rem;font-weight:700}
+.modes button[aria-pressed=true]{background:#153535;color:var(--accent);box-shadow:inset 0 0 0 1px #338876}
+#spatialPanel{display:grid;gap:16px}
+#geoTitle{font-size:1.55rem;color:var(--accent);line-height:1.5}
+#coords{font:14px monospace;letter-spacing:1px;color:#a6d8ee;text-align:start}
+#spatialPanel p{color:#c6d3db;font-size:.95rem;line-height:1.85;margin:0}
+#spatialPanel small{color:var(--muted);font-size:.78rem}
+#burst[aria-pressed=true]{color:#ffbd73;border-color:#ffbd73}
+@media(max-width:635px){.modes button{font-size:.82rem;padding:7px 1px}}
 </style>
 </head>
 <body>
@@ -159,6 +169,11 @@ pre{white-space:pre-wrap;word-break:break-word;max-height:200px;overflow:auto;fo
 </div></div></header>
 <main>
 <section class="studio">
+<div class="modes">
+<button data-scene="0" aria-pressed="true" data-i="frameMode"></button>
+<button data-scene="1" aria-pressed="false" data-i="earthMode"></button>
+<button data-scene="2" aria-pressed="false" data-i="dataMode"></button>
+</div>
 <div class="viewport" id="viewport">
   <canvas id="screen" width="1280" height="720"></canvas>
   <div class="monitor" id="monitor"><span class="lit"></span><span id="status" role="status"></span></div>
@@ -194,7 +209,16 @@ pre{white-space:pre-wrap;word-break:break-word;max-height:200px;overflow:auto;fo
 <div id="download" hidden><a id="save"><svg><use href="#i-save"/></svg><span data-i="save"></span></a><span id="filename" dir="ltr"></span><button id="dismiss" class="small" data-h="close"><svg><use href="#i-close"/></svg></button></div>
 </section>
 <aside>
-<div class="row heading"><h1 data-i="effects"></h1><button class="link" id="reset" data-h="reset"><svg><use href="#i-reset"/></svg><span data-i="reset"></span></button></div>
+<div class="row heading"><h1 id="panelTitle" data-i="effects"></h1><button class="link" id="reset" data-h="reset"><svg><use href="#i-reset"/></svg><span data-i="reset"></span></button></div>
+<div id="spatialPanel" hidden>
+<div><div id="geoTitle"></div><div id="coords" dir="ltr"></div></div>
+<label><span class="row"><span data-i="zoomLabel"></span><output id="factor" dir="ltr"></output></span>
+<input id="zoomRange" type="range" min="55" max="500" value="100" dir="ltr"></label>
+<button id="burst" class="btn" data-i="scatter" aria-pressed="false"></button>
+<p data-i="spatialHelp"></p>
+<small id="credit">Natural Earth · 1:50m · Admin 0</small>
+</div>
+<div id="framePanel">
 <div class="presets">
 <button data-p="0" aria-pressed="true"><i></i><span data-i="thermal"></span><svg><use href="#i-check"/></svg></button>
 <button data-p="1" aria-pressed="false"><i></i><span data-i="aurora"></span><svg><use href="#i-check"/></svg></button>
@@ -211,7 +235,7 @@ pre{white-space:pre-wrap;word-break:break-word;max-height:200px;overflow:auto;fo
 <label class="row"><span data-i="warp"></span><input type="checkbox" id="warp" role="switch"></label>
 <label class="row"><span data-i="manual"></span><input type="checkbox" id="manual" role="switch"></label>
 </div>
-</aside>
+</div></aside>
 </main>
 <dialog id="guide">
 <div class="row"><h2 data-i="help"></h2><button class="small" id="close" data-h="close"><svg><use href="#i-close"/></svg></button></div>
@@ -1187,10 +1211,16 @@ const Loom = (() => {
   return {fill,guides,buffer,clamp};
 })();
 </script>
+<script src="atlas.js"></script><script src="spatial.js"></script>
 <script>(() => {
   'use strict';
   const $=s=>document.getElementById(s);
   const translations={
+    frameMode:['الإطار','Frame'],earthMode:['الأرض','Earth'],dataMode:['البيانات','Data'],
+    zoomLabel:['التكبير','Zoom'],scatter:['تفريق النقاط / تجميعها','Expand / collapse'],
+    spatialHelp:['ضمّ الإبهام والسبابة واسحب بيد واحدة للدوران. ضمّهما في كلتا اليدين وغيّر المسافة بينهما للتكبير والتصغير. تقدر تستخدم اللمس أو الماوس وعجلته أيضًا.','Pinch and drag to rotate. Pinch with both hands and move them together or apart to zoom. Touch controls and mouse wheel work too.'],
+    earthHelp:['المس دولة أو ضمّ أصابعك فوقها لتحديدها. اسحب الكرة لتدويرها.','Tap or pinch a country to select it. Drag to rotate the globe.'],
+    dataHelp:['المس النواة أو ضمّ أصابعك فوقها لنشر النقاط وتجميعها. اسحب للدوران.','Tap or pinch the core to expand or collapse the nodes. Drag to rotate.'],
     air:['التحكّم بالإطار بالإيماءات','Gesture control'],
     aim:['وجّه السبابة داخل الإطار','Point inside the frame'],
     moveBox:['تحريك الإطار','Moving frame'],scaleBox:['تغيير الحجم','Resizing'],
@@ -1248,6 +1278,22 @@ const Loom = (() => {
   let busyDetect=false, trackingGeneration=0, useWorker=false;
   let lastFrameTime=0, lastDisplay='', renderThumbnails=false;
   const pointers=new Map();
+  let scene=0;
+  const spatial=window.createSpatial(screen,ctx,{zoom:$('zoomRange'),factor:$('factor'),burst:$('burst'),name:$('geoTitle'),coords:$('coords')});
+  $('zoomRange').oninput=e=>spatial.scale(+e.target.value/100);
+  $('burst').onclick=spatial.pulse;
+  for(const tab of document.querySelectorAll('[data-scene]'))tab.onclick=()=>{
+    scene=+tab.dataset.scene;release();pointers.clear();spatial.change(scene);
+    for(const button of document.querySelectorAll('[data-scene]'))button.setAttribute('aria-pressed',String(tab===button));
+    $('framePanel').hidden=!!scene;$('spatialPanel').hidden=!scene;
+    $('burst').hidden=scene!==2;$('credit').hidden=scene!==1;
+    $('panelTitle').dataset.i=['effects','earthMode','dataMode'][scene];
+    if(scene&&!detectError&&mode==='camera'){$('manual').checked=false;$('air').checked=true;manualToggle()}
+    translate();changed();
+  };
+  for(const ev of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture']){
+    screen.addEventListener(ev,e=>{if(scene){e.stopImmediatePropagation();spatial.pointer(e,cursor(e))}},true);
+  }
   function demoHands(){return window.DEMO_HANDS.map(h=>h.map(([x,y])=>[x,y]))}
   function mirrored(data){return data.map(hand=>hand.map(([x,y])=>[1-x,y])).reverse()}
   function corners(h){
@@ -1259,7 +1305,7 @@ const Loom = (() => {
   const initialBox=()=>[.24,.24,.76,.76];
   let box=initialBox(), cursors=[], grip=null, lastSeen=0;
   const rectQuad=([l,t,r,b])=>[[l,t],[r,t],[r,b],[l,b]];
-  function release(){cursors=[];grip=null;lastSeen=0}
+  function release(){spatial.hands([]);cursors=[];grip=null;lastSeen=0}
   const limit=(v,min,max)=>Math.max(min,Math.min(max,v));
   function distance(a,b){
     return Math.hypot((a[0]-b[0])*screen.width,(a[1]-b[1])*screen.height);
@@ -1290,6 +1336,7 @@ const Loom = (() => {
       const p=tip.map((v,i)=>old?old.p[i]+alpha*(v-old.p[i]):v);
       return {id:old?.id??Symbol(),p,wrist:hand[0],closed,fresh:closed&&!old?.closed};
     });
+    if(scene){spatial.hands(cursors);return}
     const pinches=cursors.filter(c=>c.closed);
     if(grip&&!grip.ids.every(id=>pinches.some(c=>c.id===id)))grip=null;
     const fresh=pinches.find(c=>c.fresh&&hit(c.p)>=0);
@@ -1347,7 +1394,7 @@ const Loom = (() => {
   function status(){
     const manual=$('manual').checked, cam=mode==='camera', film=mode==='movie';
     const air=inAir(),action=grip?(grip.corner===4?'moveBox':'scaleBox'):'aim';
-    const signature=[air,action,grip?.ids.length,busy,mode,manual,hands.length,recording,video.paused,lang,detectError,firstFileMiss,screen.width,screen.height,mirror].join('|');
+    const signature=[scene,air,action,grip?.ids.length,busy,mode,manual,hands.length,recording,video.paused,lang,detectError,firstFileMiss,screen.width,screen.height,mirror].join('|');
     if(signature===lastDisplay)return;lastDisplay=signature;
     $('start').querySelector('span').textContent=t(busy?'cancel':cam?'stop':'start');
     setIcon('start',busy?'close':cam?'stop':'camera');$('start').classList.toggle('on',cam||!!busy);
@@ -1361,13 +1408,20 @@ const Loom = (() => {
     setIcon('pause',video.paused?'play':'pause');
     for(const id of ['start','open','demo','swap'])$(id).disabled=recording||(id!=='start'&&!!busy);
     $('record').disabled=!!busy;$('smooth').disabled=manual||mode==='demo'||mode==='image';$('manual').disabled=detectError||!!busy;$('snap').disabled=!!busy;
-    $('airBar').hidden=!cam||!!busy||detectError;
+    $('airBar').hidden=!!scene||!cam||!!busy||detectError;
     $('monitor').classList.toggle('busy',!!busy||(!manual&&hands.length<(air?1:2)));
     $('status').textContent=t(busy||(air?action:manual?'manualStatus':mode==='demo'?'example':hands.length===2?'tracking':'waiting'));
     $('hint').textContent=t(air?(grip?(grip.second?'releaseHint':'holdHint'):'airHint'):firstFileMiss&&manual?'picHint':manual?'manHint':mode==='demo'?'demoHint':hands.length===2?'trackHint':'lostHint');
     setIcon('hinticon',air?'hand':manual||mode==='demo'?'pointer':hands.length===2?'hand':'focus');
     $('count').textContent=air?'PINCH':manual?'MANUAL':(hands.length*21)+' / 42';
     $('dims').textContent=screen.width+' × '+screen.height;
+    if(scene){
+      $('hint').textContent=t(scene===1?'earthHelp':'dataHelp');
+      $('count').textContent=scene===1?'GEO':'SIM';
+      $('status').textContent=t(busy||(scene===1?'earthMode':'dataMode'));
+      $('monitor').classList.toggle('busy',!!busy);
+      screen.style.cursor='grab';return;
+    }
     if(!pointers.size)screen.style.cursor=manual||mode==='demo'?'grab':'default';
   }
   function select(index){
@@ -1457,6 +1511,10 @@ const Loom = (() => {
       if((live||mode==='image')&&!$('manual').checked&&model&&(lastDetected<0||(isNew&&now-lastDetected>=30)))detection(now);
     }
     if(inAir()&&cursors.length&&now-lastSeen>450){release();dirty=true;status()}
+    if(scene){
+      if(mode!=='demo')ctx.drawImage(raw,0,0);
+      spatial.draw(now,lang,cursors,mode!=='demo');dirty=false;return;
+    }
     const quad=currentQuad();
     const settings={time:now*.001,preset,mix:+$('mix').value/100,wave:+$('wave').value/100,points:$('points').checked,warp:$('warp').checked,manual:$('manual').checked};
     if(isNew||dirty||recording||(quad&&settings.wave&&settings.mix)){
@@ -1522,7 +1580,7 @@ const Loom = (() => {
     if(recording)return;
     if(!navigator.mediaDevices?.getUserMedia)return warn('unsupported');
     const id=++epoch;
-    closeSource();mode='camera';busy='permission';status();warn();
+    closeSource();if(scene)$('air').checked=true;mode='camera';busy='permission';status();warn();
     let stream;
     try{
       const opt={width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}};
@@ -1602,6 +1660,7 @@ const Loom = (() => {
     changed();
   }
   function reset(){
+    if(scene){spatial.reset();release();changed();return}
     release();box=initialBox();
     for(const id of presetInputs)$(id).value=$(id).defaultValue;
     $('points').checked=true;$('warp').checked=false;
@@ -1702,7 +1761,7 @@ const Loom = (() => {
     if(k===' '&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='INPUT'&&mode==='movie'){e.preventDefault();togglePlay()}
     if(k==='f')full();if(k==='s')snap();if(k==='h')$('points').click();
     if(k==='g'&&!$('airBar').hidden)$('air').click();
-    if(k==='r')record();if(k==='m')$('manual').click();
+    if(k==='r')record();if(k==='m'&&!scene)$('manual').click();
     if(/^[1-4]$/.test(k))select(Number(k)-1);
   });
   window.addEventListener('pagehide',()=>{
