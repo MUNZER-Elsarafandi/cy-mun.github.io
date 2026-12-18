@@ -183,6 +183,9 @@ pre{white-space:pre-wrap;word-break:break-word;max-height:200px;overflow:auto;fo
 <button id="record" class="btn rec"><i></i><span data-i="record"></span></button>
 </div>
 </div>
+<div id="airBar" hidden style="padding:0 3px 12px;color:var(--accent)">
+<label class="row" style="cursor:pointer;gap:12px"><span data-i="air"></span><input type="checkbox" id="air" role="switch" checked></label>
+</div>
 <div class="under">
 <div class="hint"><svg id="hinticon"><use href="#i-pointer"/></svg><span id="hint"></span></div>
 <div class="technical" dir="ltr"><span id="count"></span><span id="dims"></span></div>
@@ -1188,6 +1191,12 @@ const Loom = (() => {
   'use strict';
   const $=s=>document.getElementById(s);
   const translations={
+    air:['التحكّم بالإطار بالإيماءات','Gesture control'],
+    aim:['وجّه السبابة داخل الإطار','Point inside the frame'],
+    moveBox:['تحريك الإطار','Moving frame'],scaleBox:['تغيير الحجم','Resizing'],
+    airHint:['ضمّ الإبهام والسبابة داخل الإطار لسحبه أو عند زاوية لتغيير حجمه. افتح أصابعك لتثبيته.','Pinch inside to move or at a corner to resize. Open your fingers to release.'],
+    holdHint:['للتكبير أو التصغير، ضمّ الإبهام والسبابة في اليد الثانية وغيّر المسافة بين يديك.','Pinch with your other hand and change the distance between hands to zoom.'],
+    releaseHint:['قرّب يديك أو باعد بينهما. افتح أصابعك لتثبيت الإطار.','Move your hands apart or together. Release to keep the frame in place.'],
     privacy:['الكاميرا محلية • لا تُرفع الصور','On-device • No video uploads'], language:['English','العربية'], help:['طريقة الاستخدام','How to use'],
     start:['تشغيل الكاميرا','Start camera'],stop:['إيقاف الكاميرا','Stop camera'], cancel:['إلغاء','Cancel'],
     demo:['العودة إلى التجربة','Back to demo'],example:['وضع التجربة','Demo mode'],full:['ملء الشاشة','Fullscreen'],
@@ -1197,7 +1206,7 @@ const Loom = (() => {
     mix:['قوة التأثير','Intensity'],wave:['التموّج','Ripple'],stabilize:['ثبات التتبّع','Stabilization'],
     points:['إظهار نقاط اليدين','Show landmarks'],warp:['تمديد الصورة داخل الإطار','Stretch image to frame'],manual:['تحريك الزوايا يدويًا','Manual corners'],
     a:['شغّل الكاميرا واسمح للبرنامج باستخدامها، أو افتح صورة أو فيديو من جهازك.','Start the camera and grant camera access, or open a photo or video.'],
-    b:['ارفع يديك أمام الكاميرا. وجّه السبّابتين للأعلى والإبهامين للداخل، ثم باعد بين يديك كأنك ترسم إطارًا حول وجهك.','Raise both hands with your index fingers up and thumbs facing each other. Move your hands apart to frame your face.'],
+    b:['في وضع الإيماءات، ضمّ الإبهام والسبابة داخل الإطار للسحب أو عند الزاوية للتحجيم. أمسكه بكلتا اليدين وغيّر المسافة بينهما للتكبير والتصغير. أوقف الإيماءات لتشكيل الإطار بيديك.','Pinch inside to drag, at a corner to resize, or with both hands to zoom. Turn off gesture control to frame the effect with both hands.'],
     c:['حرّك أصابعك لتغيّر شكل التأثير. تقدر تختار الألوان وتخفي نقاط اليدين، أو تحرّك أي زاوية بالسحب في الوضع اليدوي.','Move your fingers to shape the effect. Choose a palette, hide landmarks or use manual mode to drag each corner.'],
     d:['اضغط تسجيل، ثم أوقفه لحفظ الفيديو. زر الكاميرا الصغيرة يحفظ صورة PNG. التسجيل صامت بحد أقصى ٥ دقائق ولا تظهر فيه أزرار البرنامج.','Press Record and stop it to save your video. The still camera saves a PNG. Recordings are silent, limited to five minutes and exclude the controls.'],
     note:['تُعالَج الصور على جهازك. الألوان الحرارية تأثير فني يعتمد على سطوع الصورة ولا تقيس الحرارة. في شاشة التجربة تتبع النقاط صورة توضيحية مولّدة.','Your images are processed on this device. Thermal colours are based on brightness and do not measure temperature. The demo uses a generated example image.'],
@@ -1246,7 +1255,77 @@ const Loom = (() => {
     return [h[0][8],h[1][8],h[1][4],h[0][4]].map(([x,y])=>[Loom.clamp(x),Loom.clamp(y)]);
   }
   function defaultQuad(){return [[.19,.18],[.81,.18],[.75,.76],[.25,.76]]}
-  function currentQuad(){return $('manual').checked?manualQuad:corners(hands)}
+  const inAir=()=>mode==='camera'&&$('air').checked&&!$('manual').checked&&!detectError;
+  const initialBox=()=>[.24,.24,.76,.76];
+  let box=initialBox(), cursors=[], grip=null, lastSeen=0;
+  const rectQuad=([l,t,r,b])=>[[l,t],[r,t],[r,b],[l,b]];
+  function release(){cursors=[];grip=null;lastSeen=0}
+  const limit=(v,min,max)=>Math.max(min,Math.min(max,v));
+  function distance(a,b){
+    return Math.hypot((a[0]-b[0])*screen.width,(a[1]-b[1])*screen.height);
+  }
+  function hit(p){
+    const radius=Math.min(screen.width,screen.height)*.085;
+    const corner=rectQuad(box).findIndex(q=>distance(q,p)<radius);
+    if(corner>=0)return corner;
+    const [x,y]=p,[l,t,r,b]=box;
+    return x>=l&&x<=r&&y>=t&&y<=b?4:-1;
+  }
+  function place(x,y,w,h){
+    const l=limit(x-w/2,.02,.98-w),t=limit(y-h/2,.02,.98-h);
+    box=[l,t,l+w,t+h];
+  }
+  function updateAir(data,now){
+    if(now-lastSeen>300)release();
+    lastSeen=now;
+    const short=Math.min(screen.width,screen.height);
+    const previous=cursors.slice();
+    const alpha=1-.0078*Number($('smooth').value);
+    cursors=data.map(hand=>{
+      const tip=hand[8],palm=Math.max(distance(hand[0],hand[9]),distance(hand[5],hand[17]));
+      // Associate by palm position so left/right ordering can change.
+      previous.sort((a,b)=>distance(a.wrist,hand[0])-distance(b.wrist,hand[0]));
+      const old=previous.length&&distance(previous[0].wrist,hand[0])<short*.29?previous.shift():null;
+      const closed=palm>short*.035&&distance(tip,hand[4])<palm*(old?.closed ? .49 : .30);
+      const p=tip.map((v,i)=>old?old.p[i]+alpha*(v-old.p[i]):v);
+      return {id:old?.id??Symbol(),p,wrist:hand[0],closed,fresh:closed&&!old?.closed};
+    });
+    const pinches=cursors.filter(c=>c.closed);
+    if(grip&&!grip.ids.every(id=>pinches.some(c=>c.id===id)))grip=null;
+    const fresh=pinches.find(c=>c.fresh&&hit(c.p)>=0);
+    if(!grip&&fresh)grip={ids:[fresh.id],start:fresh.p,corner:hit(fresh.p),base:box};
+    if(!grip)return;
+    const a=pinches.find(c=>c.id===grip.ids[0]),b=pinches.find(c=>c!==a);
+    if(b&&grip.ids.length===1&&b.fresh&&distance(a.p,b.p)>short*.12){
+      grip={ids:[a.id,b.id],base:box,start:a.p,second:b.p,span:distance(a.p,b.p)};
+    }
+    const [l,t,r,d]=grip.base,w=r-l,h=d-t;
+    const dx=a.p[0]-grip.start[0],dy=a.p[1]-grip.start[1];
+    if(grip.second){
+      const scale=limit(distance(a.p,b.p)/grip.span,Math.max(.18/w,.18/h),.96/Math.max(w,h));
+      place((l+r+dx+b.p[0]-grip.second[0])/2,(t+d+dy+b.p[1]-grip.second[1])/2,w*scale,h*scale);
+    }else if(grip.corner===4){
+      place((l+r)/2+dx,(t+d)/2+dy,w,h);
+    }else{
+      const left=[0,3].includes(grip.corner),top=grip.corner<2;
+      box=[left?limit(l+dx,.02,r-.18):l,top?limit(t+dy,.02,d-.18):t,
+           left?r:limit(r+dx,l+.18,.98),top?d:limit(d+dy,t+.18,.98)];
+    }
+  }
+  function drawAir(){
+    const w=screen.width,h=screen.height,s=Math.min(w,h)/720;
+    ctx.save();ctx.lineWidth=2*s;ctx.shadowColor='#081016';ctx.shadowBlur=5*s;
+    ctx.strokeStyle=grip?'#ffcd72':'#60ffdf';
+    ctx.strokeRect(box[0]*w,box[1]*h,(box[2]-box[0])*w,(box[3]-box[1])*h);
+    function ring([x,y],r,color,fill){
+      ctx.beginPath();ctx.arc(x*w,y*h,r*s,0,Math.PI*2);ctx.strokeStyle=color;
+      ctx.fillStyle=fill;ctx.fill();ctx.stroke();
+    }
+    rectQuad(box).forEach((p,i)=>ring(p,cursors.some(c=>hit(c.p)===i)?17:10,'white',grip?.corner===i?'#ffbd50':'#10b799'));
+    for(const c of cursors)ring(c.p,c.closed?10:17,hit(c.p)>=0?'#64ffe3':'white',c.closed?'#ffbd50':'#10252660');
+    ctx.restore();
+  }
+  function currentQuad(){return inAir()?rectQuad(box):$('manual').checked?manualQuad:corners(hands)}
   function resetManual(){manualQuad=corners(hands)||defaultQuad();pointers.clear()}
   function changed(){dirty=true;status()}
   const setIcon=(id,icon)=>$(id).querySelector('use').setAttribute('href','#i-'+icon);
@@ -1267,7 +1346,8 @@ const Loom = (() => {
   }
   function status(){
     const manual=$('manual').checked, cam=mode==='camera', film=mode==='movie';
-    const signature=[busy,mode,manual,hands.length,recording,video.paused,lang,detectError,firstFileMiss,screen.width,screen.height,mirror].join('|');
+    const air=inAir(),action=grip?(grip.corner===4?'moveBox':'scaleBox'):'aim';
+    const signature=[air,action,grip?.ids.length,busy,mode,manual,hands.length,recording,video.paused,lang,detectError,firstFileMiss,screen.width,screen.height,mirror].join('|');
     if(signature===lastDisplay)return;lastDisplay=signature;
     $('start').querySelector('span').textContent=t(busy?'cancel':cam?'stop':'start');
     setIcon('start',busy?'close':cam?'stop':'camera');$('start').classList.toggle('on',cam||!!busy);
@@ -1281,11 +1361,12 @@ const Loom = (() => {
     setIcon('pause',video.paused?'play':'pause');
     for(const id of ['start','open','demo','swap'])$(id).disabled=recording||(id!=='start'&&!!busy);
     $('record').disabled=!!busy;$('smooth').disabled=manual||mode==='demo'||mode==='image';$('manual').disabled=detectError||!!busy;$('snap').disabled=!!busy;
-    $('monitor').classList.toggle('busy',!!busy||(!manual&&hands.length<2));
-    $('status').textContent=t(busy||(manual?'manualStatus':mode==='demo'?'example':hands.length===2?'tracking':'waiting'));
-    $('hint').textContent=t(firstFileMiss&&manual?'picHint':manual?'manHint':mode==='demo'?'demoHint':hands.length===2?'trackHint':'lostHint');
-    setIcon('hinticon',manual||mode==='demo'?'pointer':hands.length===2?'hand':'focus');
-    $('count').textContent=manual?'MANUAL':(hands.length*21)+' / 42';
+    $('airBar').hidden=!cam||!!busy||detectError;
+    $('monitor').classList.toggle('busy',!!busy||(!manual&&hands.length<(air?1:2)));
+    $('status').textContent=t(busy||(air?action:manual?'manualStatus':mode==='demo'?'example':hands.length===2?'tracking':'waiting'));
+    $('hint').textContent=t(air?(grip?(grip.second?'releaseHint':'holdHint'):'airHint'):firstFileMiss&&manual?'picHint':manual?'manHint':mode==='demo'?'demoHint':hands.length===2?'trackHint':'lostHint');
+    setIcon('hinticon',air?'hand':manual||mode==='demo'?'pointer':hands.length===2?'hand':'focus');
+    $('count').textContent=air?'PINCH':manual?'MANUAL':(hands.length*21)+' / 42';
     $('dims').textContent=screen.width+' × '+screen.height;
     if(!pointers.size)screen.style.cursor=manual||mode==='demo'?'grab':'default';
   }
@@ -1324,6 +1405,9 @@ const Loom = (() => {
       if(generation!==trackingGeneration||$('manual').checked){dirty=true;return}
       const data=points.map(h=>h.map(p=>[p.x,p.y]));
       data.sort((a,b)=>a[0][0]-b[0][0]);
+      if(inAir()){
+        hands=data;updateAir(data,now);dirty=true;status();return;
+      }
       const prev=hands;
       if(data.length===2){
         const dt=Math.max(8,Math.min(150,now-lastHandsAt)),tau=+($('smooth').value)*1.46;
@@ -1372,12 +1456,15 @@ const Loom = (() => {
       paintInput();lastRead=live?video.currentTime:0;
       if((live||mode==='image')&&!$('manual').checked&&model&&(lastDetected<0||(isNew&&now-lastDetected>=30)))detection(now);
     }
+    if(inAir()&&cursors.length&&now-lastSeen>450){release();dirty=true;status()}
     const quad=currentQuad();
     const settings={time:now*.001,preset,mix:+$('mix').value/100,wave:+$('wave').value/100,points:$('points').checked,warp:$('warp').checked,manual:$('manual').checked};
     if(isNew||dirty||recording||(quad&&settings.wave&&settings.mix)){
       ctx.drawImage(raw,0,0);
       if(quad&&settings.mix)Loom.fill(raw,ctx,quad,settings);
-      Loom.guides(ctx,hands,quad,settings);
+      if(inAir()){
+        Loom.guides(ctx,hands,null,settings);drawAir();
+      }else Loom.guides(ctx,hands,quad,settings);
     }
     dirty=false;
   }
@@ -1404,7 +1491,7 @@ const Loom = (() => {
     if(stream)stream.getTracks().forEach(tr=>tr.onended=null);
     stopTracks(stream);video.pause();video.srcObject=null;video.removeAttribute('src');video.load();
     if(fileURL){URL.revokeObjectURL(fileURL);fileURL=null}
-    activeDevice='';hands=[];manualQuad=null;firstFileMiss=false;detectError=false;mirror=false;
+    release();box=initialBox();activeDevice='';hands=[];manualQuad=null;firstFileMiss=false;detectError=false;mirror=false;
     $('manual').checked=false;
   }
   function back(key){
@@ -1498,17 +1585,24 @@ const Loom = (() => {
   }
   function flip(){
     if(busy)return;
-    trackingGeneration++;mirror=!mirror;hands=mirrored(hands);lastDetected=-1;lastHandsAt=0;
+    release();trackingGeneration++;mirror=!mirror;hands=mirrored(hands);lastDetected=-1;lastHandsAt=0;
     if(manualQuad)manualQuad=[1,0,3,2].map(n=>[1-manualQuad[n][0],manualQuad[n][1]]);
     changed();
   }
+  $('air').onchange=()=>{
+    if($('air').checked)$('manual').checked=false;
+    manualToggle();
+  };
   function manualToggle(){
+    release();
+    if(mode==='camera'&&$('manual').checked)$('air').checked=false;
     trackingGeneration++;firstFileMiss=false;
     if($('manual').checked){resetManual();if(mode!=='demo')hands=[]}
     else {manualQuad=null;lastDetected=-1;lastHandsAt=0;if(mode==='demo')hands=mirror?mirrored(demoHands()):demoHands();else hands=[]}
     changed();
   }
   function reset(){
+    release();box=initialBox();
     for(const id of presetInputs)$(id).value=$(id).defaultValue;
     $('points').checked=true;$('warp').checked=false;
     $('manual').checked=detectError||firstFileMiss;
@@ -1607,6 +1701,7 @@ const Loom = (() => {
     if(k==='escape')$('viewport').classList.remove('theater');
     if(k===' '&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='INPUT'&&mode==='movie'){e.preventDefault();togglePlay()}
     if(k==='f')full();if(k==='s')snap();if(k==='h')$('points').click();
+    if(k==='g'&&!$('airBar').hidden)$('air').click();
     if(k==='r')record();if(k==='m')$('manual').click();
     if(/^[1-4]$/.test(k))select(Number(k)-1);
   });
