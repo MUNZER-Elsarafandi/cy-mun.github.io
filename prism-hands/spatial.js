@@ -47,17 +47,140 @@ window.createSpatial=function(canvas,display,ui){
     }
     return null;
   }
+  const el=id=>document.getElementById(id);
+  const cityList=window.prismCities||[];
+  const normal=str=>str.normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f]/g,'').toLowerCase().trim();
+  const index=cityList.map(c=>[normal(c[0]),normal(c[1])]);
+  const wrap=a=>Math.atan2(sin(a),cos(a));
+  const merc=a=>Math.asinh(Math.tan(clamp(a,-1.48442,1.48442)));
+  const inv=y=>Math.atan(Math.sinh(clamp(y,-PI,PI)));
+  const detail=()=>scene===1&&zoom>=6;
+  const px=()=>Math.max(.7,canvas.width/Math.max(1,canvas.clientWidth));
+  const world=()=>256*zoom*4*px();
+  let labels=[],activeCity=null,language=0;
+  function cityNames(ctx,project,w,h,u,lang){
+    labels=[];
+    if(zoom<1.6)return;
+    const font=Math.max(20*u,Math.min(49*u,13*px()));
+    ctx.save();ctx.font='bold '+font+'px Arab, sans-serif';ctx.textAlign='left';ctx.direction=lang?'ltr':'rtl';
+    for(const c of cityList){
+      if(c[5]>zoom+1)break;
+      const [x,y,z]=project(unit(c[2]*rad,c[3]*rad));
+      if(z<.38||Math.abs(x)>w*.49||Math.abs(y)>h*.36)continue;
+      const width=ctx.measureText(c[lang]).width+font;
+      if(x+width>w*.49||labels.some(q=>x<q.x+q.width&&x+width>q.x&&Math.abs(q.y-y)<font*1.85))continue;
+      labels.push({x,y,width,c,font});
+      ctx.beginPath();ctx.arc(x,y,font*.19,0,TAU);ctx.fillStyle='#ffcb73';ctx.fill();
+      ctx.fillStyle='#031722dc';ctx.fillRect(x+font*.28,y-font*.75,width-font*.42,font*1.38);
+      ctx.fillStyle='#ecffff';ctx.fillText(c[lang],x+font*.53,y+font*.32);
+    }
+    ctx.restore();
+  }
+  function focusCity(c){
+    activeCity=c;lon=c[2]*rad;lat=c[3]*rad;mark=null;selected=lookup(c[2],c[3]);
+    scale(512);el('cityResults').replaceChildren();el('citySearch').value=c[language];
+  }
+  const search=el('citySearch');
+  search.oninput=()=>{
+    const q=normal(search.value),list=el('cityResults');list.replaceChildren();if(!q)return;
+    const hits=[];
+    index.forEach(([a,b],i)=>{if(a.includes(q)||b.includes(q))hits.push([a===q||b===q?0:a.startsWith(q)||b.startsWith(q)?1:2,i])});
+    for(const [,i] of hits.sort((a,b)=>a[0]-b[0]).slice(0,6)){
+      const c=cityList[i],btn=document.createElement('button');
+      btn.textContent=c[language]+' · '+c[4];btn.onclick=()=>focusCity(c);list.append(btn);
+    }
+    if(!hits.length)list.textContent=language?'No match in the city list':'المدينة غير موجودة في القائمة';
+  };
+  search.onkeydown=e=>{
+    if(e.key==='Enter')el('cityResults').querySelector('button')?.click();
+    if(e.key==='Escape'){search.value='';search.oninput()}
+  };
+  el('closer').onclick=()=>scale(zoom*2);
+  el('farther').onclick=()=>scale(zoom/2);
+  el('streets').onclick=()=>scale(detail()?1:Math.max(zoom,24));
+  canvas.addEventListener('dblclick',e=>{if(scene===1){e.preventDefault();scale(zoom*2)}});
+  const tiles=new Map();
+  let lastKey='',since=0;
+  function tile(z,x,y,load,now){
+    const n=2**z;
+    if(y<0||y>=n)return null;
+    const key=z+'/'+((x%n)+n)%n+'/'+y;
+    let item=tiles.get(key);
+    if(item?.error&&now-item.time>30000&&load){tiles.delete(key);item=null}
+    if(!item&&load){
+      const img=new Image();item={img,time:now};
+      img.crossOrigin='anonymous';img.referrerPolicy='strict-origin-when-cross-origin';
+      img.onerror=()=>{item.error=true};img.onload=()=>{item.ready=true};
+      img.src='https://tile.openstreetmap.org/'+key+'.png';
+      tiles.set(key,item);
+    }
+    if(item)item.used=now;
+    return item;
+  }
+  function mapPoint(p){
+    return [wrap(lon+(p[0]-.5)*canvas.width*TAU/world()),inv(merc(lat)+(.5-p[1])*canvas.height*TAU/world())];
+  }
+  function drawDetail(now,lang,w,h,u){
+    const z=clamp(Math.round(Math.log2(zoom*4)),4,19),n=2**z;
+    const step=world()/n,cx=(wrap(lon)/TAU+.5)*n,cy=(.5-merc(lat)/TAU)*n;
+    const left=Math.floor(cx-w/2/step),right=Math.floor(cx+w/2/step);
+    const top=Math.max(0,Math.floor(cy-h/2/step)),bottom=Math.min(n-1,Math.floor(cy+h/2/step));
+    const key=[z,left,right,top,bottom].join('/');
+    if(key!==lastKey){lastKey=key;since=now}
+    display.save();display.fillStyle='#102939';display.fillRect(0,0,w,h);
+    let waiting=false,failed=false;
+    for(let i=left;i<=right;i++)for(let j=top;j<=bottom;j++){
+      const x=Math.round(w/2+(i-cx)*step),y=Math.round(h/2+(j-cy)*step);
+      const item=tile(z,i,j,now-since>210,now);
+      if(!item?.ready){
+        if(item?.error)failed=true;else waiting=true;
+        display.strokeStyle='#225269';display.strokeRect(x,y,step,step);
+      }
+      for(let d=0;d<=Math.min(z-1,6);d++){
+        const f=2**d,t=d?tile(z-d,Math.floor(i/f),Math.floor(j/f),false,now):item;
+        if(!t?.ready)continue;
+        const span=256/f;
+        display.drawImage(t.img,((i%f)+f)%f*span,((j%f)+f)%f*span,span,span,x,y,Math.ceil(step)+1,Math.ceil(step)+1);break;
+      }
+    }
+    if(tiles.size>90)for(const [k,v] of tiles){if(now-v.used>5000)tiles.delete(k);if(tiles.size<=75)break}
+    const status=failed?(lang?'Map unavailable · check connection':'تعذّر تحميل الخريطة، تحقق من الاتصال'):waiting?(lang?'Loading map…':'تحميل الخريطة…'):'';
+    if(el('mapNotice').textContent!==status)el('mapNotice').textContent=status;
+    const x=w/2+(mark?wrap(mark[0]-lon)*world()/TAU:0),y=h/2+(mark?(merc(lat)-merc(mark[1]))*world()/TAU:0);
+    display.beginPath();display.arc(x,y,9*u,0,TAU);display.strokeStyle='#062d44';display.lineWidth=7*u;display.stroke();display.strokeStyle='#0ff1cb';display.lineWidth=3*u;display.stroke();
+    display.textAlign='left';display.direction='ltr';display.font='bold '+17*u+'px sans-serif';display.fillStyle='#052038';display.fillRect(0,h-34*u,310*u,34*u);display.fillStyle='#fff';display.fillText('© OpenStreetMap contributors',10*u,h-10*u);
+    display.restore();
+  }
   function reset(){
+    activeCity=null;labels=[];search.value='';search.oninput();
     cached='';lon=32*rad;lat=24*rad;zoom=1;mark=null;selected=null;burst=false;spread=0;gesture=null;touches.clear();
     sync();
   }
   function sync(){
-    ui.zoom.value=Math.round(zoom*100);ui.factor.textContent=zoom.toFixed(2)+'×';
+    ui.zoom.max=scene===1?1700:500;ui.zoom.min=scene===1?-86:55;
+    ui.zoom.value=Math.round((scene===1?Math.log2(zoom):zoom)*100);
+    ui.factor.textContent=detail()?'Z '+Math.log2(zoom*4).toFixed(1):zoom.toFixed(2)+'×';
+    el('earthTools').hidden=scene!==1;el('osm').hidden=!detail();el('mapNotice').hidden=!detail();
+    el('streets').textContent=detail()?(language?'Globe':'الكرة الأرضية'):(language?'Street map':'الخريطة');
+    if(!detail())lastKey='';
     ui.burst.setAttribute('aria-pressed',String(burst));
   }
-  function scale(v){zoom=clamp(v,.55,5);sync()}
+  function scale(v){
+    if(scene===1&&v<6)activeCity=null;
+    if(scene===1&&v>zoom&&mark){[lon,lat]=mark;mark=null}
+    zoom=clamp(v,.55,scene===1?131072:5);
+    if(detail())lat=clamp(lat,-1.48442,1.48442);
+    sync();
+  }
   function pulse(){burst=!burst;sync()}
   function pick(p){
+    activeCity=null;
+    if(detail()){mark=mapPoint(p);selected=lookup(mark[0]/rad,mark[1]/rad);return}
+    if(scene===1&&zoom>=1.6){
+      const x=(p[0]-.5)*canvas.width,y=(p[1]-.5)*canvas.height;
+      const label=labels.find(q=>x>=q.x-q.font*.4&&x<=q.x+q.width&&Math.abs(q.y-y)<q.font);
+      if(label){gesture.city=label.c;return}
+    }
     const x=(p[0]-.5)*canvas.width/radius(),y=(.5-p[1])*canvas.height/radius();
     if(x*x+y*y>1)return;
     if(scene===2){pulse();return}
@@ -68,10 +191,13 @@ window.createSpatial=function(canvas,display,ui){
   const span=(a,b)=>hypot((a[0]-b[0])*canvas.width,(a[1]-b[1])*canvas.height);
   function input(points){
     const [a,b]=points;
-    if(!a){gesture=null;return}
+    if(!a){if(gesture?.city&&!gesture.moved)focusCity(gesture.city);gesture=null;return}
     if(b){
       const size=Math.max(16,span(a.p,b.p));
-      if(!gesture?.size)gesture={size,zoom};
+      if(!gesture?.size){
+        if(scene===1&&detail()){activeCity=null;mark=mapPoint([(a.p[0]+b.p[0])/2,(a.p[1]+b.p[1])/2])}
+        gesture={size,zoom};
+      }
       scale(gesture.zoom*size/gesture.size);return;
     }
     if(gesture?.id!==a.id){
@@ -81,7 +207,12 @@ window.createSpatial=function(canvas,display,ui){
       return;
     }
     if(!gesture.moved&&span(a.p,gesture.p)<short()*.022)return;
-    gesture.moved=true;
+    gesture.moved=true;activeCity=null;
+    if(detail()){
+      lon=wrap(gesture.lon-(a.p[0]-gesture.p[0])*canvas.width*TAU/world());
+      lat=inv(merc(gesture.lat)+(a.p[1]-gesture.p[1])*canvas.height*TAU/world());
+      mark=null;return;
+    }
     lon=gesture.lon-(a.p[0]-gesture.p[0])*canvas.width/gesture.r;
     lat=clamp(gesture.lat+(a.p[1]-gesture.p[1])*canvas.height/gesture.r,-PI/2,PI/2);
     mark=null;selected=null;
@@ -107,10 +238,14 @@ window.createSpatial=function(canvas,display,ui){
       return [(x*ca-z*sa)*r,(f*sb-y*cb)*r,f*cb+y*sb];
     }
     display.save();display.fillStyle=live?'rgba(0,10,20,.36)':'#030c16';display.fillRect(0,0,w,h);display.restore();
-    const key=[w,h,lon,lat,zoom,mark].join('|');
+    if(language!==lang){language=lang;sync()}
+    const key=[w,h,canvas.clientWidth,lon,lat,zoom,mark,lang].join('|');
     const ctx=earth?ink:display;
     const color=earth?'#57f6e1':'#67deff';
-    if(!earth||key!==cached){
+    if(detail()){
+      if(key!==cached){cached=key;selected=lookup(wrap((mark||[lon])[0])/rad,(mark||[lon,lat])[1]/rad)}
+      drawDetail(now,lang,w,h,u);
+    }else if(!earth||key!==cached){
     if(earth){
       cached=key;
       if(layer.width!==w||layer.height!==h){layer.width=w;layer.height=h}
@@ -149,6 +284,7 @@ window.createSpatial=function(canvas,display,ui){
       lines(coasts,'#7bfbe4',1.25);
       circle(0,0,r,color,2);circle(0,0,r+6*u,'#74eaff66');
       const [x,y]=project(unit(...(mark||[lon,lat])));
+      cityNames(ctx,project,w,h,u,lang);
       circle(x,y,10*u,'#ffc471',2.4);circle(x,y,3*u,'#fff',3);
     }else{
       const positions=nodes.map((point,i)=>{
@@ -179,9 +315,13 @@ window.createSpatial=function(canvas,display,ui){
     }
     ctx.restore();
     }
-    if(earth)display.drawImage(layer,0,0);
-    const [a,b]=mark||[lon,lat],deg=a=>Math.abs(a/rad).toFixed(1)+'°';
-    const title=earth?(selected?.[lang]||(lang?'Open water':'مياه مفتوحة')):(lang?(burst?'Expanded':'Data core'):(burst?'انتشار البيانات':'نواة البيانات'));
+    if(earth&&!detail())display.drawImage(layer,0,0);
+    const [a,b]=mark||[lon,lat],deg=a=>Math.abs(a/rad).toFixed(detail()?5:1)+'°';
+    if(earth){
+      const href='https://earth.google.com/web/@'+(b/rad).toFixed(6)+','+(wrap(a)/rad).toFixed(6)+',0a,'+Math.max(150,Math.round(10000000/zoom))+'d,35y,0h,0t,0r';
+      if(el('satellite').getAttribute('href')!==href)el('satellite').href=href;
+    }
+    const title=earth?(activeCity?.[lang]||selected?.[lang]||(detail()?(lang?'Map':'الخريطة'):null)||(lang?'Open water':'مياه مفتوحة')):(lang?(burst?'Expanded':'Data core'):(burst?'انتشار البيانات':'نواة البيانات'));
     const coords=earth?deg(b)+(b<0?' S':' N')+'   '+deg(Math.atan2(sin(a),cos(a)))+(sin(a)<0?' W':' E'):'620 NODES  /  SIM';
     if(ui.name.textContent!==title)ui.name.textContent=title;
     if(ui.coords.textContent!==coords)ui.coords.textContent=coords;
