@@ -1,5 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id), icons={
+ lab2:'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6M7 9h10M7 12h7M7 15h5',
  forensicx:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6M7 10a3 3 0 0 1 3-3',
  terminal:'M4 5l7 7-7 7M12 19h8',files:'M2 7V5q0-2 2-2h6l3 3h7q2 0 2 2v10q0 2-2 2H4q-2 0-2-2zM2 9h20',
  globe:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20',
@@ -13,6 +14,7 @@ const $=id=>document.getElementById(id), icons={
 };
 const svg=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[k]+'"/></svg>';
 const apps={
+ lab2:['ForensicX 2.0','#b9a2ff','Advanced investigation lab','../forensicx-v2/'],
  forensicx:['ForensicX','#ffbc75','Digital forensics lab · 10 cases','../forensicx/'],
  terminal:['Terminal','#62face','Simulated Linux shell'],files:['Files','#ffc369','Projects and documents'],globe:['Cyber Globe','#50dfff','Explore simulated security events'],soc:['SOC Dashboard','#a99aff','Triage three practice alerts'],shift:['ShiftLab','#ff807d','50 OpenShift support cases','../ShiftLab.html'],prism:['Prism Hands','#62ffef','Camera effects and interactive Earth','../prism-hands/'],cv:['My CV','#88bdff','Choose from three role-specific CVs','../cv/'],copilot:['Workshop Copilot','#ffaec9','IBM and Red Hat workshop notes','../workshop-copilot/'],settings:['Settings','#bed2e5','Appearance, audio and gestures']};
 const names=Object.keys(apps),badge=k=>'<span class="badge" style="--c:'+(apps[k]?.[1]||'#72ffd7')+'">'+svg(k)+'</span>';
@@ -70,7 +72,7 @@ $('alerts').innerHTML=svg('alerts');$('alerts').onclick=()=>{let open=$('message
 $('clear').onclick=()=>{$('history').textContent='All caught up.'};
 $('start').onclick=launcher;
 $('shortcuts').innerHTML=['files','terminal','shift','prism','cv'].map(tile).join('');
-$('dock').innerHTML='<button id="grid" aria-label="All apps">'+badge('menu')+'</button><span class="divider"></span>'+names.map(k=>'<button aria-label="'+apps[k][0]+'" data-dock="'+k+'" class="'+(['cv','copilot','settings','forensicx'].includes(k)?'extra':'')+'">'+badge(k)+'</button>').join('');
+$('dock').innerHTML='<button id="grid" aria-label="All apps">'+badge('menu')+'</button><span class="divider"></span>'+names.map(k=>'<button aria-label="'+apps[k][0]+'" data-dock="'+k+'" class="'+(['cv','copilot','settings','forensicx','lab2'].includes(k)?'extra':'')+'">'+badge(k)+'</button>').join('');
 $('grid').onclick=launcher;
 $('minall').onclick=()=>{windows.forEach((v,k)=>minimize(k));closeMenus();refresh()};
 function refresh(){
@@ -121,7 +123,7 @@ function launch(k){
   if(k==='prism'){const home=doc?.getElementById('homeLink');if(home)home.target='_top'}}catch{}});
   f.title=name;f.src=url;f.allow='fullscreen; camera \'self\'';body.append(f)
  }else if(k==='terminal')terminal(body);
- else if(k==='files')body.innerHTML='<div class="pad"><div class="micro">HOME / GUEST</div><h2>Projects & documents</h2>'+['forensicx','shift','prism','copilot','globe','soc','cv'].map(id=>'<button class="file" data-open="'+id+'">'+badge(id)+'<span>'+apps[id][0]+'<small>'+apps[id][2]+'</small></span>'+svg('out')+'</button>').join('')+'</div>';
+ else if(k==='files')body.innerHTML='<div class="pad"><div class="micro">HOME / GUEST</div><h2>Projects & documents</h2>'+['lab2','forensicx','shift','prism','copilot','globe','soc','cv'].map(id=>'<button class="file" data-open="'+id+'">'+badge(id)+'<span>'+apps[id][0]+'<small>'+apps[id][2]+'</small></span>'+svg('out')+'</button>').join('')+'</div>';
  else if(k==='settings')settings(body);else if(k==='soc')soc(body);else if(k==='globe')globe(body)
 }
 function grab(target,x,y){
