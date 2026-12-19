@@ -12,7 +12,7 @@ const $=id=>document.getElementById(id), icons={
 };
 const svg=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[k]+'"/></svg>';
 const apps={
- terminal:['Terminal','#62face','Simulated Linux shell'],files:['Files','#ffc369','Projects and documents'],globe:['Cyber Globe','#50dfff','Explore simulated security events'],soc:['SOC Dashboard','#a99aff','Triage three practice alerts'],shift:['ShiftLab','#ff807d','50 OpenShift support cases','../ShiftLab.html'],prism:['Prism Hands','#62ffef','Camera effects and interactive Earth','../prism-hands/'],cv:['My CV','#88bdff','Munzer Elsarafandi · PDF','../assets/Munzer-Elsarafandi-CV.pdf'],copilot:['Workshop Copilot','#ffaec9','IBM and Red Hat workshop notes','../workshop-copilot/'],settings:['Settings','#bed2e5','Appearance, audio and gestures']};
+ terminal:['Terminal','#62face','Simulated Linux shell'],files:['Files','#ffc369','Projects and documents'],globe:['Cyber Globe','#50dfff','Explore simulated security events'],soc:['SOC Dashboard','#a99aff','Triage three practice alerts'],shift:['ShiftLab','#ff807d','50 OpenShift support cases','../ShiftLab.html'],prism:['Prism Hands','#62ffef','Camera effects and interactive Earth','../prism-hands/'],cv:['My CV','#88bdff','Choose from three role-specific CVs','../cv/'],copilot:['Workshop Copilot','#ffaec9','IBM and Red Hat workshop notes','../workshop-copilot/'],settings:['Settings','#bed2e5','Appearance, audio and gestures']};
 const names=Object.keys(apps),badge=k=>'<span class="badge" style="--c:'+(apps[k]?.[1]||'#72ffd7')+'">'+svg(k)+'</span>';
 const tile=k=>'<button class="tile" data-open="'+k+'">'+badge(k)+apps[k][0]+'</button>';
 const mobile=()=>matchMedia('(max-width:760px)').matches,windows=new Map();
@@ -108,14 +108,15 @@ function launch(k){
  const body=win.querySelector('.inner'),W=$('desk').clientWidth,H=$('desk').clientHeight,n=windows.size%5;
  $('windows').append(win);windows.set(k,{win});let w=k==='terminal'?Math.min(W*.48,640):k==='globe'?765:525,h=k==='terminal'?Math.min(375,H*.65):k==='globe'?555:505;
  place(k,k==='terminal'?W*.15:W*.5-w*.5+n*17,k==='terminal'?H*.18:H*.5-h*.5+n*19,w,h);
- if(url||innerHeight<480)maximize(k);raise(k);
+ if(k==='cv')place(k,(W-650)/2,(H-655)/2,650,655);
+ if((url&&k!=='cv')||innerHeight<480)maximize(k);raise(k);
  win.addEventListener('pointerdown',()=>raise(k),true);
  const [mi,ma,cl]=win.querySelectorAll('.tools button');mi.onclick=()=>minimize(k);ma.onclick=()=>maximize(k);cl.onclick=()=>dismiss(k);
  win.querySelector('.title').ondblclick=e=>{if(!e.target.closest('.tools'))maximize(k)};
  if(url){
-  if(k==='cv'&&mobile()){body.innerHTML='<div class="pad"><h2>Munzer Elsarafandi</h2><p>Cloud &amp; Cybersecurity</p><a class="primary" href="'+url+'" target="_blank" rel="noopener">View CV · PDF ↗</a></div>';return}
   const f=document.createElement('iframe');
-  f.addEventListener('load',()=>{try{const doc=f.contentDocument;doc?.addEventListener('pointerdown',()=>{closeMenus();raise(k)},true);if(k==='prism'){const home=doc?.getElementById('homeLink');if(home)home.target='_top'}}catch{}});
+  f.addEventListener('load',()=>{try{const doc=f.contentDocument;doc?.addEventListener('pointerdown',()=>{closeMenus();raise(k)},true);if(k==='cv')doc?.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss('cv')});
+  if(k==='prism'){const home=doc?.getElementById('homeLink');if(home)home.target='_top'}}catch{}});
   f.title=name;f.src=url;f.allow='fullscreen; camera \'self\'';body.append(f)
  }else if(k==='terminal')terminal(body);
  else if(k==='files')body.innerHTML='<div class="pad"><div class="micro">HOME / GUEST</div><h2>Projects & documents</h2>'+['shift','prism','copilot','globe','soc','cv'].map(id=>'<button class="file" data-open="'+id+'">'+badge(id)+'<span>'+apps[id][0]+'<small>'+apps[id][2]+'</small></span>'+svg('out')+'</button>').join('')+'</div>';
