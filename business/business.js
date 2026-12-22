@@ -52,7 +52,7 @@
   function draft() {
     const [label, , opener] = topics[topic.value];
     const details = message.value.trim();
-    const body = ['Hi Munzer,', opener, details].filter(Boolean).join('\r\n\r\n');
+    const body = ['Hi Munther,', opener, details].filter(Boolean).join('\r\n\r\n');
     return {subject: 'CY-MUN Business | ' + label, body};
   }
   document.querySelectorAll('[data-enquiry]').forEach(link => {

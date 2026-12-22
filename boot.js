@@ -2,7 +2,7 @@
  const el=id=>document.getElementById(id),box=el('boot'),key='cy-mun.intro.1';
  if(!box.showModal)return;
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
- const sequence=[['who','whoami',80,380],['identity','Munzer Elsarafandi',430,1100],['role','Cloud & Cybersecurity',1150,1770],['start','Booting...',1920,2650]];
+ const sequence=[['who','whoami',80,380],['identity','Munther Elsarafandi',430,1100],['role','Cloud & Cybersecurity',1150,1770],['start','Booting...',1920,2650]];
  let raf,timeout,fade;
  function close(){cancelAnimationFrame(raf);clearTimeout(timeout);clearTimeout(fade);if(box.open)box.close();box.classList.remove('closing')}
  function play(){

@@ -372,6 +372,7 @@ const CASES=[{"id":1,"topic":"Pods","level":1,"sev":1,"title":"Checkout keeps re
 const LOGO="\u003csvg viewBox=\"0 0 42 42\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\">\n\u003cpath fill=\"#233DC5\" d=\"M2 28 20.9 17.1 40 28 21 39Z\"/>\n\u003cpath fill=\"#fff\" d=\"M2 23 21 12l19 11-19 11Z\"/>\n\u003cpath fill=\"#3263F5\" d=\"M2 21 21 10l19 11-19 11Z\"/>\n\u003cpath fill=\"#fff\" d=\"M2 16 21 5l19 11-19 11Z\"/>\n\u003cpath fill=\"#5D94FF\" d=\"M2 14 21 3l19 11-19 11Z\"/>\n\u003cpath fill=\"#3868FA\" d=\"M2 14 21 3v22Z\"/>\u003cpath fill=\"#FFFFFF\" d=\"M13 14 21 9l8 5-8 5Z\"/>\n\u003c/svg>\n", CLUSTER="\u003csvg viewBox=\"0 0 360 184\" width=\"360\" height=\"184\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n\u003cdefs>\n \u003clinearGradient id=\"top\" x1=\"0%\" y1=\"0%\" x2=\"95%\" y2=\"100%\">\u003cstop stop-color=\"#395ded\"/>\u003cstop offset=\"1\" stop-color=\"#172a5b\"/>\u003c/linearGradient>\n \u003clinearGradient id=\"wall\">\u003cstop stop-color=\"#223e93\"/>\u003cstop offset=\"1\" stop-color=\"#112550\"/>\u003c/linearGradient>\n \u003clinearGradient id=\"right\">\u003cstop stop-color=\"#1d3474\"/>\u003cstop offset=\"1\" stop-color=\"#132249\"/>\u003c/linearGradient>\n \u003cradialGradient id=\"fade\">\u003cstop stop-color=\"white\"/>\u003cstop offset=\"1\" stop-color=\"white\" stop-opacity=\"0\"/>\u003c/radialGradient>\n \u003cpattern id=\"grid\" width=\"40\" height=\"20\" patternUnits=\"userSpaceOnUse\">\u003cpath d=\"M0 10 20 0l20 10-20 10Z\" stroke=\"#7186FF\" stroke-width=\".65\"/>\u003ccircle cx=\"20\" cy=\"0\" r=\"1.25\" fill=\"#709AFF\"/>\u003c/pattern>\n \u003cmask id=\"f\">\u003cellipse cx=\"187\" cy=\"95\" rx=\"182\" ry=\"92\" fill=\"url(#fade)\"/>\u003c/mask>\n \u003cg id=\"unit\" stroke=\"#658cff\" stroke-width=\"1.15\">\n  \u003cpath d=\"M0 0l49 24.5V39L0 14.5Z\" fill=\"url(#wall)\"/>\n  \u003cpath d=\"M98 0 49 24.5V39L98 14.5Z\" fill=\"url(#right)\"/>\n  \u003cpath d=\"M0 0 49-24.5 98 0 49 24.5Z\" fill=\"url(#top)\"/>\n  \u003cpath d=\"m8 11 3 1.5m4 2 3 1.5\" stroke=\"#73F2ED\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n  \u003cpath d=\"m55 29 34-17\" stroke=\"#719aff\" stroke-width=\"1.2\"/>\n \u003c/g>\n \u003cg id=\"node\" stroke=\"#5880dd\" stroke-width=\"1\">\n \u003cpath d=\"M0 0 17 8.5v13L0 13Z\" fill=\"#1C325C\"/>\n \u003cpath d=\"M34 0 17 8.5v13L34 13Z\" fill=\"#13233E\"/>\n \u003cpath d=\"M0 0 17-8.5 34 0 17 8.5Z\" fill=\"#223D6F\"/>\n \u003cpath d=\"m5 7 4 2\" stroke=\"#6bede6\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n \u003c/g>\n\u003c/defs>\n\u003crect width=\"360\" height=\"184\" fill=\"url(#grid)\" opacity=\".55\" mask=\"url(#f)\"/>\n\u003cg stroke=\"#4564c7\" stroke-width=\"1.25\">\n\u003cpath d=\"M67 58 99 74V97L153 124M174 115 106 149H67L41 136M218 83 263 60V41L291 27M222 119 260 138H291L323 122M242 100 284 79 340 107\" />\n\u003cpath d=\"M116 55V43L167 18M150 140 174 152V171M243 128 269 115V97\" stroke-dasharray=\"3 4\"/>\n\u003c/g>\n\u003cg fill=\"#769bff\">\u003ccircle cx=\"98\" cy=\"85\" r=\"2\"/>\u003ccircle cx=\"130\" cy=\"137\" r=\"2\"/>\u003ccircle cx=\"263\" cy=\"51\" r=\"2\"/>\u003ccircle cx=\"273\" cy=\"138\" r=\"2\"/>\u003ccircle cx=\"284\" cy=\"79\" r=\"2\"/>\u003c/g>\n\u003cuse href=\"#node\" x=\"48\" y=\"39\"/>\u003cuse href=\"#node\" x=\"65\" y=\"130\"/>\u003cuse href=\"#node\" x=\"264\" y=\"24\"/>\u003cuse href=\"#node\" x=\"288\" y=\"109\"/>\n\u003cpath d=\"M118 109 187 74 256 109 187 144Z\" fill=\"#1d3255\" stroke=\"#3863b1\"/>\n\u003cpath d=\"M118 109V115L187 150V144M187 150 256 115V109\" stroke=\"#3863b1\"/>\n\u003cuse href=\"#unit\" x=\"138\" y=\"92\"/>\u003cuse href=\"#unit\" x=\"138\" y=\"70\"/>\u003cuse href=\"#unit\" x=\"138\" y=\"48\"/>\n\u003cg stroke=\"#B4DFFF\" stroke-width=\"2.4\" stroke-linecap=\"round\">\u003cpath d=\"M179 43 171 47 179 52M195 43 203 48 195 52M192 42 182 54\"/>\u003c/g>\n\u003c/svg>\n";
 'use strict';
 // All progress is local. Results and points are re-computed from the individual attempts.
+const DEFAULT_ENGINEER = 'Munther';
 const Model = (() => {
   const clean = (x, max=2000) => typeof x === 'string' ? x.slice(0,max) : '';
   const num = (x, max=1000000) => Number.isSafeInteger(x) && x>0 ? Math.min(x,max) : 0;
@@ -396,12 +397,14 @@ const Model = (() => {
       runs:num(s.runs,99999)
     };
   }
-  function blank(){return {version:1, active:1, tickets:{}, best:{}, challenge:null, wins:0, font:14, name:'Munzer', contrast:false}}
+  function blank(){return {version:1, active:1, tickets:{}, best:{}, challenge:null, wins:0, font:14, name:DEFAULT_ENGINEER, contrast:false}}
   function load(obj,cases){
     if (!obj || obj.version!==1 || !obj.tickets || typeof obj.tickets!=='object' || !obj.best || typeof obj.best!=='object') throw new Error('Invalid ShiftLab save');
     const data=blank();
     if(cases.some(t=>t.id===obj.active)) data.active=obj.active;
-    data.name=clean(obj.name,24).trim()||'Munzer';
+    // Preserve custom names when loading progress saved with the previous default.
+    const savedName=clean(obj.name,24).trim();
+    data.name=!savedName || savedName==='Munzer' ? DEFAULT_ENGINEER : savedName;
     data.font=[12,13,14,15,16,17,18].includes(obj.font)?obj.font:14;
     data.contrast=!!obj.contrast;
     for(const t of cases){
@@ -926,7 +929,7 @@ function header(){
   $('#header').innerHTML='<div class="brand">'+LOGO+'<div>ShiftLab<small>OpenShift Simulator</small></div></div><nav aria-label="Main">'+
    [['desk','desk','Workspace'],['queue','ticket','Ticket queue'],['progress','chart','Progress']].map(([k,i,label])=>btn('page:'+k,ic(i,18)+label,(page===k?'active ':'')+'navbtn')).join('')+
    '</nav><div class="side"><span class="offline"><i></i>Offline</span><span class="div"></span>'+btn('help',ic('book')+'<span>Guide</span>','textbtn','Guide • دليل الاستخدام')+
-   ib('settings','settings','Settings & backups')+btn('page:progress','<span class="avatar mine">'+esc(initials(data.name==='Munzer'?'Munzer E':data.name))+'</span>','profile',data.name+' · Level '+stat.rank+' · '+stat.xp+' XP')+'</div>';
+   ib('settings','settings','Settings & backups')+btn('page:progress','<span class="avatar mine">'+esc(initials(data.name===DEFAULT_ENGINEER?DEFAULT_ENGINEER+' E':data.name))+'</span>','profile',data.name+' · Level '+stat.rank+' · '+stat.xp+' XP')+'</div>';
 }
 function render(){
   document.body.classList.toggle('isFull',full&&page==='desk');
@@ -1431,7 +1434,7 @@ function doAction(tag,el){
    case 'confirmretry':data.tickets[t.id]=Model.fresh(t,{notes:s.notes});openTicket(t.id);break;
    case 'help':guide();break;
    case 'settings':settings();break;
-   case 'saveSettings':data.name=$('#engineer').value.trim()||'Munzer';data.font=Number($('#font').value);data.contrast=$('#contrast').checked;closeModal();render();toast('Settings saved');break;
+   case 'saveSettings':data.name=$('#engineer').value.trim()||DEFAULT_ENGINEER;data.font=Number($('#font').value);data.contrast=$('#contrast').checked;closeModal();render();toast('Settings saved');break;
    case 'backup':exportFile('ShiftLab-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(data),'application/json');break;
    case 'import':$('#file').value='';$('#file').click();break;
    case 'confirmLoad':if(pendingLoad){legacy=false;data=pendingLoad;pendingLoad=null;openTicket(data.active);toast('Progress restored')}break;
