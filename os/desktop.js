@@ -145,16 +145,16 @@ function terminal(body){
  body.innerHTML='<div class="term"><pre></pre><form class="line"><span class="prompt">guest@cy-mun:~$</span><input aria-label="Terminal command" autocomplete="off" autocapitalize="off" spellcheck="false"></form></div>';
  const form=body.querySelector('form'),input=form.querySelector('input'),out=body.querySelector('pre'),history=[];let i=0;
  function print(s,c=''){const l=document.createElement('span');l.className=c;l.textContent=s+'\n';out.append(l)}
- print('CY-MUN OS   /   INTERACTIVE PORTFOLIO','accent');print('Simulated shell · v1.0\n','quiet');print('guest@cy-mun:~$ whoami','prompt');print('Munzer Elsarafandi');print('Cloud & Cybersecurity  /  Carlow, Ireland\n');print('Try  help  or  open ShiftLab','quiet');
+ print('CY-MUN OS   /   INTERACTIVE PORTFOLIO','accent');print('Simulated shell · v1.0\n','quiet');print('guest@cy-mun:~$ whoami','prompt');print('Munther Elsarafandi');print('Cloud & Cybersecurity  /  Carlow, Ireland\n');print('Try  help  or  open ShiftLab','quiet');
  body.onclick=()=>{if(!window.getSelection().toString())input.focus()};if(!mobile())input.focus();
  input.onkeydown=e=>{if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();i=Math.max(0,Math.min(history.length,i+(e.key==='ArrowUp'?-1:1)));input.value=history[i]||''}};
  form.onsubmit=e=>{
   e.preventDefault();const s=input.value.trim();input.value='';if(!s)return;history.push(s);i=history.length;print('guest@cy-mun:~$ '+s,'prompt');
   const [cmd,...args]=s.toLowerCase().split(/\s+/),arg=args.join('').replace(/[-_]/g,'');
-  const files={'experience.txt':'Red Hat · OpenShift CEE\nTechnical Support Engineering Intern · Jun–Dec 2026','about.txt':'Munzer Elsarafandi · SETU Carlow\nCybercrime & IT Security · Class of 2027'};
+  const files={'experience.txt':'Red Hat · OpenShift CEE\nTechnical Support Engineering Intern · Jun–Dec 2026','about.txt':'Munther Elsarafandi · SETU Carlow\nCybercrime & IT Security · Class of 2027'};
   const key=names.find(k=>k===arg||apps[k][0].toLowerCase().replaceAll(' ','')===arg)||({soc:'soc',cyberglobe:'globe'})[arg];
   if(cmd==='help')print('whoami   pwd   date   ls [projects]   clear\ncat about.txt   cat experience.txt\nopen <app>   apps   exit\nUse ↑ and ↓ for history.');
-  else if(cmd==='whoami')print('Munzer Elsarafandi');
+  else if(cmd==='whoami')print('Munther Elsarafandi');
   else if(cmd==='pwd')print('/home/guest');
   else if(cmd==='date')print(new Date().toLocaleString());
   else if(cmd==='ls'&&!arg)print('projects/   about.txt   experience.txt   cv.pdf');
