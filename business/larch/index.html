@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Larch · Garden office planner | CY-MUN Business</title>
+<link rel="icon" href="../mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="larch.css">
+<script src="larch.js" defer></script>
+</head>
+<body>
+<header>
+<div class="word"><svg viewBox="0 0 34 39" width="34" height="39" aria-hidden="true"><path fill="#1d4b32" d="M17 0 30 15 17 9 4 15Zm0 13 14 12-14-6-14 6Zm0 10 16 12-14-4v7h-4v-7L1 35Z"/></svg>Larch <span>Garden studios</span></div>
+<nav><a href="../#larch"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6"/></svg>CY-MUN<span> Business</span></a>
+<button id="reset"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3v5h5M4 8a6.6 6.6 0 1 1 1 7"/></svg>Reset</button></nav>
+</header>
+<main>
+<section class="stage" aria-label="Studio preview">
+<div class="mode">
+<button id="outside" aria-pressed="true"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m2 6 8-4 8 4v8l-8 4-8-4Zm0 0 8 4 8-4m-8 4v8"/></svg>Exterior</button>
+<button id="inside" aria-pressed="false"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 17H3V3h14v14h-5m-4-7H3m6-7v4m3 3h5"/></svg>Floor plan</button>
+</div>
+<canvas id="scene" width="2000" height="1440" role="img" aria-label="Garden office"></canvas>
+<div class="area"><span id="footprint"></span><span id="area"></span></div>
+</section>
+<section class="editor" aria-label="Garden office options">
+<div class="eyebrow">Design your space</div>
+<h1>Garden office</h1>
+<div class="sizes">
+<div><h2>Width</h2><div class="step"><button id="wMinus" aria-label="Decrease width">−</button><output id="width"></output><button id="wPlus" aria-label="Increase width">+</button></div></div>
+<div><h2>Depth</h2><div class="step"><button id="dMinus" aria-label="Decrease depth">−</button><output id="depth"></output><button id="dPlus" aria-label="Increase depth">+</button></div></div>
+</div>
+<div class="group">
+<h2>Timber cladding <span id="finishCost"></span></h2>
+<div class="choices">
+<button data-timber="0" aria-pressed="true"><i></i>Cedar</button>
+<button data-timber="1" aria-pressed="false"><i></i>Charcoal</button>
+<button data-timber="2" aria-pressed="false"><i></i>Silver fir</button>
+</div>
+</div>
+<div class="group">
+<h2>Optional extras</h2>
+<label><input id="deck" type="checkbox" checked>Front deck <small>1.2 m deep</small><span id="deckCost"></span></label>
+<label><input id="window" type="checkbox" checked>Side window<span id="windowCost"></span></label>
+<label><input id="roof" type="checkbox">Living roof<span id="roofCost"></span></label>
+</div>
+<div class="group total">
+<div><div class="eyebrow">Sample estimate</div><output id="price"></output></div>
+<button id="review" class="cta">View details<svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button>
+</div>
+</section>
+</main>
+<section id="paper"></section>
+<footer><span>Fictional studio by CY-MUN Business &nbsp; · &nbsp; Illustrative pricing</span><a href="../?demo=larch#contact">Discuss a similar tool <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M6 5h9v9"/></svg></a></footer>
+<dialog id="details" aria-labelledby="quote-title">
+<button id="close" aria-label="Close">×</button>
+<div id="summary"></div>
+<button class="cta" id="print">Print / Save PDF</button>
+</dialog>
+</body>
+</html>

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CY-MUN Business | Web Development &amp; Tender Research in Ireland</title>
-  <meta name="description" content="Web development and public tender research for Irish businesses, based in Carlow. Try a wardrobe planner, explore a portfolio and read a sample tender brief.">
+  <meta name="description" content="Web development and public tender research for Irish businesses, based in Carlow. Try our interactive design tools, group dining planner and sample tender brief.">
   <meta name="theme-color" content="#ffffff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; img-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'none'">
@@ -19,8 +19,9 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="preload" href="geist.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="business.css?v=9a83853832">
-  <script defer src="business.js?v=2eb16f8bf7"></script>
+  <link rel="stylesheet" href="business.css?v=261223tools">
+  <script defer src="larch/larch.js"></script>
+  <script defer src="business.js?v=261223tools"></script>
   <script defer src="oakline/preview.js?v=38e8737c37"></script>
 </head>
 <body id="top">
@@ -88,7 +89,7 @@
   </section>
   <section class="wrap section" id="examples" aria-labelledby="workTitle">
     <div class="section-head"><h2 id="workTitle">Sample work<span>.</span></h2>
-      <p>Try a wardrobe planner, explore an architecture portfolio or read a sample tender brief. Each example uses a fictional business or project.</p></div>
+      <p>Design a sign, plan a garden office or price a group dinner. Try each example with your own details. The businesses and prices are illustrative.</p></div>
     <article class="oak-feature" id="oakline" aria-labelledby="oak-title">
       <div class="oak-copy">
         <p class="oak-kicker">Interactive demo</p>
@@ -107,6 +108,29 @@
         <img src="oakline/oak.webp" width="1360" height="824" alt="" loading="lazy" decoding="async">
       </a>
     </article>
+    <div class="workshop" id="tools">
+      <a class="tool-demo" id="glow" href="glow/">
+        <div class="tool-cover"><img loading="lazy" decoding="async" src="glow/studio.png" alt=""><span aria-hidden="true" class="neon-sample">After Hours</span></div>
+        <span class="tool-type">Sign makers</span>
+        <h3>Glowroom</h3>
+        <p>Preview a neon sign on your own wall, check the price and save the image.</p>
+        <span class="textlink">Design a sign <svg class="i" aria-hidden="true"><use href="#next"/></svg></span>
+      </a>
+      <a class="tool-demo" id="larch" href="larch/">
+        <div class="tool-cover"><canvas id="scene" data-larch-preview width="2000" height="1440" role="img" aria-label="Larch garden studio"></canvas></div>
+        <span class="tool-type">Garden rooms</span>
+        <h3>Larch Garden Studio</h3>
+        <p>Size a garden office, choose the cladding and print a floor plan with an estimate.</p>
+        <span class="textlink">Plan a studio <svg class="i" aria-hidden="true"><use href="#next"/></svg></span>
+      </a>
+      <a class="tool-demo" id="supper" href="supper/">
+        <div class="tool-cover"><img loading="lazy" decoding="async" src="supper/feast.png" alt=""></div>
+        <span class="tool-type">Restaurants</span>
+        <h3>The Long Table</h3>
+        <p>Compare menus for a group, count dietary requests and see the cost per guest.</p>
+        <span class="textlink">Plan a dinner <svg class="i" aria-hidden="true"><use href="#next"/></svg></span>
+      </a>
+    </div>
     <div class="pair examples">
       <a class="example" id="web-example" href="concept/">
         <div class="frame web-frame">

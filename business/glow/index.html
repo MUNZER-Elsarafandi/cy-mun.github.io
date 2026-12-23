@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#16151a">
+  <title>Glowroom · Neon sign designer | CY-MUN Business</title>
+  <meta name="description" content="Preview a custom neon sign on a wall, try different lettering and download a mock-up. A CY-MUN Business demo for sign makers.">
+  <meta property="og:image" content="https://cy-mun.com/business/glow/studio.png">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; script-src 'self'; img-src 'self' blob:; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="../mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="studio.css">
+  <link rel="preload" href="pen.ttf" as="font" type="font/ttf" crossorigin>
+  <script defer src="studio.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><svg viewBox="0 0 42 36" aria-hidden="true"><path d="M37 18a15 15 0 1 1-15-15M30 18a8 8 0 1 1-8-8M22 18l15-15M32 2h6v6"/></svg>Glowroom</div>
+    <a href="../#glow">← CY-MUN Business</a>
+  </header>
+  <main>
+    <div class="top"><h1>Design your neon.</h1><button id="reset">↺ &nbsp; Reset</button></div>
+    <div class="studio">
+      <section class="view" aria-label="Live preview">
+        <div class="stage">
+          <canvas width="1600" height="1200" id="wall" tabindex="0" aria-label="Neon preview. Drag or use arrow keys to position your sign."></canvas>
+          <button id="switch" aria-pressed="true" aria-label="Neon light"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9m-6-6a9 9 0 1 0 12 0"/></svg><span>Light on</span></button>
+        </div>
+        <div class="tools">
+          <button id="add"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m3 17 5-4 4 3 5-6 4 4"/></svg>Try your wall</button>
+          <input id="photo" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+          <button id="remove" hidden>Remove photo</button>
+          <button id="centre">Centre sign</button>
+        </div>
+        <p id="hint" role="status">Drag the sign to move it. Your photo stays on this device.</p>
+      </section>
+      <section class="options" aria-label="Design options">
+        <div class="field"><label for="name">Your text</label><span id="counter">11 / 24</span></div>
+        <input id="name" type="text" value="After Hours" maxlength="24" autocomplete="off" placeholder="Enter your sign text" dir="auto">
+        <fieldset><legend>Lettering</legend>
+          <div class="choice fonts">
+            <label><input type="radio" name="face" value="0" checked><span>Script</span></label>
+            <label><input type="radio" name="face" value="1"><span>Modern</span></label>
+            <label><input type="radio" name="face" value="2"><span>Block</span></label>
+          </div>
+        </fieldset>
+        <fieldset><legend>Light colour <span id="colourname">Peach</span></legend>
+          <div class="swatches">
+            <label title="Peach"><input type="radio" name="colour" aria-label="Peach" value="#ff946e" checked><span></span></label>
+            <label title="Pink"><input type="radio" name="colour" aria-label="Pink" value="#ff4eab"><span></span></label>
+            <label title="Ice blue"><input type="radio" name="colour" aria-label="Ice blue" value="#4adaff"><span></span></label>
+            <label title="Violet"><input type="radio" name="colour" aria-label="Violet" value="#ab80ff"><span></span></label>
+            <label title="Mint"><input type="radio" name="colour" aria-label="Mint" value="#46efaf"><span></span></label>
+            <label title="Warm white"><input type="radio" name="colour" aria-label="Warm white" value="#ffe9b7"><span></span></label>
+          </div>
+        </fieldset>
+        <fieldset><legend>Width <span>cm</span></legend>
+          <div class="choice widths">
+            <label><input type="radio" name="width" value="0"><span>60</span></label>
+            <label><input type="radio" name="width" value="1" checked><span>90</span></label>
+            <label><input type="radio" name="width" value="2"><span>120</span></label>
+            <label><input type="radio" name="width" value="3"><span>150</span></label>
+          </div>
+        </fieldset>
+        <div class="estimate"><span>Sample price</span><strong id="price" aria-live="polite">€295</strong></div>
+        <button id="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Save preview as PNG</button>
+        <button id="share">Copy design link <span aria-hidden="true">↗</span></button>
+        <p id="linknote" role="status">Links include the sign text and style on the sample wall. Photos stay private.</p>
+        <input id="manualLink" type="text" aria-label="Select and copy design link" readonly hidden>
+        <p class="note">Illustrative pricing by width, lettering and character count. Preview scale is approximate. No orders are taken.</p>
+      </section>
+    </div>
+    <footer><span>Glowroom is a sign design demo by CY-MUN Business.</span><a href="../?demo=glow#contact">Discuss a similar tool ↗</a></footer>
+  </main>
+</body>
+</html>

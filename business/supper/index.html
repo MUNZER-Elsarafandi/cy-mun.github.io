@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f9f5eb">
+  <meta name="description" content="Plan a private dinner, compare three menus and take a printable event brief with you. A CY-MUN Business restaurant demo.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta property="og:image" content="https://cy-mun.com/business/supper/feast.png">
+  <title>The Long Table · Private dining planner | CY-MUN Business</title>
+  <link rel="icon" href="../mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="table.css">
+  <script defer src="table.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><svg aria-hidden="true" viewBox="0 0 42 39"><path d="M5 33h32M2 28h38M5 28a16 16 0 0 1 32 0M21 12V6m-4 0h8M11 23q2-6 7-7"/></svg>The Long Table</div>
+    <a href="../#supper">← CY-MUN Business</a>
+  </header>
+  <main>
+    <section class="intro">
+      <img src="feast.png" width="1086" height="1448" alt="A candlelit table of dishes to share">
+      <div class="copy">
+        <p class="kicker">Private dining &nbsp; / &nbsp; 8 to 48 guests</p>
+        <h1>A table for<br><em>everyone.</em></h1>
+        <p>Pick a menu, check the cost per guest and take a dinner plan back to your group.</p>
+      </div>
+    </section>
+    <section class="planner" aria-label="Private dining planner">
+      <div class="row heading"><h2>Plan your dinner</h2><button id="reset">Reset</button></div>
+      <div class="couple">
+        <div><label for="guests">Guests</label><div class="step"><button id="less" aria-label="Remove guest">−</button><input id="guests" type="number" step="1" value="12" min="8" max="48" inputmode="numeric" required><button id="more" aria-label="Add guest">+</button></div></div>
+        <div><label for="date">Preferred date</label><input id="date" type="date"></div>
+      </div>
+      <fieldset><legend>Choose a set menu</legend>
+        <div id="menus">
+          <label class="menu"><input type="radio" name="menu" value="38">
+            <span class="dish"><strong>Garden</strong><small>Roast squash, pearl barley & lemon tart</small></span><span class="rate">€38<small id="cost0"></small></span>
+          </label>
+          <label class="menu"><input type="radio" name="menu" value="52" checked>
+            <span class="dish"><strong>Harvest</strong><small>Braised beef, rosemary potatoes & apple crumble</small></span><span class="rate">€52<small id="cost1"></small></span>
+          </label>
+          <label class="menu"><input type="radio" name="menu" value="68">
+            <span class="dish"><strong>Celebration</strong><small>Scallops, roast sirloin & dark chocolate torte</small></span><span class="rate">€68<small id="cost2"></small></span>
+          </label>
+        </div>
+      </fieldset>
+      <fieldset><legend>Dietary preferences</legend>
+        <div class="meals">
+          <div><label for="veggie">Vegetarian</label><input type="number" min="0" max="48" step="1" value="0" inputmode="numeric" required id="veggie"></div>
+          <div><label for="vegan">Vegan</label><input type="number" min="0" max="48" step="1" value="0" inputmode="numeric" required id="vegan"></div>
+          <div><label for="other">Standard</label><output id="other"></output></div>
+        </div>
+        <p class="fine">Count each guest once. Confirm substitutions and allergies with the venue.</p>
+      </fieldset>
+      <p role="alert" id="error" hidden></p>
+      <div class="bill" aria-live="polite">
+        <div class="row"><span id="basis"></span><span id="subtotal"></span></div>
+        <div class="row" id="topupRow"><span>Minimum spend adjustment</span><span id="topup"></span></div>
+        <div class="row total"><span>Estimated total</span><strong id="total"></strong></div>
+        <div class="row split"><span>Per guest, split equally</span><span id="split"></span></div>
+      </div>
+      <p class="fine">€400 minimum spend. Food only. Drinks and service are excluded. The preferred date is for your notes and does not check availability.</p>
+      <div class="actions"><button id="print">Print / Save PDF</button><button id="copy">Copy enquiry</button></div>
+      <p id="status" role="status"></p><textarea id="manual" hidden readonly aria-label="Copy this enquiry"></textarea>
+      <p class="fine">Illustrative menus and prices. No booking or message is sent.</p>
+    </section>
+    <section id="paper"><h2>Private dining brief</h2><div id="brief"></div><p>Sample plan by CY-MUN Business · No reservation has been made.</p></section>
+  </main>
+  <footer><span>A restaurant demo by CY-MUN Business</span><a href="../?demo=supper#contact">Discuss a similar tool ↗</a></footer>
+</body>
+</html>

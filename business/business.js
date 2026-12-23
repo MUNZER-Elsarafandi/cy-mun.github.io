@@ -98,4 +98,18 @@
     feedback.textContent = 'If your email app didn’t open, copy the text and email us directly. Nothing has been sent yet.';
     window.location.href = url;
   });
+  const demoNames = new Map([
+    ['glow', 'Glowroom neon sign designer'],
+    ['larch', 'Larch garden studio planner'],
+    ['supper', 'Long Table group dining planner']
+  ]);
+  const project = demoNames.get(new URLSearchParams(location.search).get('demo'));
+  if (project && location.hash === '#contact' && !message.value.trim()) {
+    topic.value = 'web';
+    updateTopic();
+    message.value = 'I tried the ' + project + ' and would like a similar tool for my customers.';
+    dialog.showModal();
+    message.focus({preventScroll: true});
+    message.setSelectionRange(message.value.length, message.value.length);
+  }
 })();
