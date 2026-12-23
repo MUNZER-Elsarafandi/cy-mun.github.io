@@ -255,3 +255,41 @@ textarea::placeholder{color:#6a7382}
   html{scroll-behavior:auto}
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
+
+/* Oakline featured work */
+.oak-feature{display:grid;grid-template-columns:45% 55%;align-items:center;overflow:hidden;border-radius:20px;margin-bottom:32px;background:#f6f5f0}
+.oak-copy{padding:clamp(28px,3.55vw,56px)}
+.oak-kicker{font-size:13px;text-transform:uppercase;letter-spacing:.085em;font-weight:580;color:var(--blue)}
+.oak-feature h3{margin:12px 0 16px;font-size:clamp(34px,3.35vw,51px);line-height:1.04;letter-spacing:-.05em}
+.oak-description{max-width:41ch;color:var(--muted);font-size:clamp(16px,1.21vw,18px);line-height:1.5}
+.oak-visual{display:flex;align-items:center;justify-content:center;align-self:stretch;background:radial-gradient(ellipse at 38% 36%,#f8f6f0,#e9e5db 76%,#e0dbcf)}
+.oak-visual img{width:100%;height:auto;display:block;transition:transform .35s ease}
+.oak-visual:hover img{transform:scale(1.015)}
+.oak-finishes:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin:17px 0 0 -4px}
+.oak-finishes button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%}
+.oak-finishes button:before{content:'';display:block;width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 1px #17111418}
+.oak-finishes button[aria-pressed=true]:before{outline:1.6px solid var(--ink);outline-offset:3px}
+.oak-finishes button[data-finish=oak]:before{background:repeating-linear-gradient(86deg,#c59b72,#dfbc92 5px,#d2ac83 9px,#e6c6a0 13px)}
+.oak-finishes button[data-finish=walnut]:before{background:repeating-linear-gradient(92deg,#593724,#8b6044 6px,#6e4733 11px,#76462c 14px)}
+.oak-finishes button[data-finish=sage]:before{background:#87947b}
+.oak-finishes button[data-finish=chalk]:before{background:#e5dfd1}
+.oak-finishes span{font-size:14px;font-weight:500;margin-left:10px}
+.oak-feature .button{margin-top:22px;min-height:49px;font-size:15px}
+@media(max-width:980px){
+  .oak-feature{grid-template-columns:48% 52%}
+  .oak-copy{padding:28px 22px}
+  .oak-finishes button{width:37px}
+  .oak-finishes button:before{width:27px;height:27px}
+  .oak-finishes span{font-size:13px;margin-left:5px}
+}
+@media(max-width:760px){
+  .oak-feature{grid-template-columns:minmax(0,1fr);margin-bottom:39px;border-radius:15px}
+  .oak-visual{grid-row:1}
+  .oak-copy{padding:24px}
+  .oak-kicker{font-size:11px}
+  .oak-feature h3{font-size:clamp(27px,7vw,35px);margin:8px 0 11px}
+  .oak-feature .button{margin-top:15px}
+  .oak-finishes:not([hidden]){margin-top:12px}
+}
+@media(max-width:390px){.oak-copy{padding:20px}.oak-finishes span{font-size:12px;margin-left:2px}.oak-finishes:not([hidden]){gap:0}}
+@media(max-width:360px){.oak-finishes span{min-width:100%;margin-left:5px}}

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CY-MUN Business | Web Development &amp; Tender Research in Ireland</title>
-  <meta name="description" content="Web development and public tender research for Irish businesses, based in Carlow. Explore a working website concept and read a sample tender brief.">
+  <meta name="description" content="Web development and public tender research for Irish businesses, based in Carlow. Try a wardrobe planner, explore a portfolio and read a sample tender brief.">
   <meta name="theme-color" content="#ffffff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; img-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'none'">
@@ -19,8 +19,9 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="preload" href="geist.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="business.css">
+  <link rel="stylesheet" href="business.css?v=9a83853832">
   <script defer src="business.js?v=2eb16f8bf7"></script>
+  <script defer src="oakline/preview.js?v=38e8737c37"></script>
 </head>
 <body id="top">
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -68,7 +69,7 @@
         <p>Give customers a clear route from a first visit to a booking or a quote. We design and build fast, mobile-friendly sites around the way you work.</p>
         <details><summary>What’s included</summary>
           <ul><li>A page plan and design preview for your review</li><li>A responsive build with clear calls to action and links to your booking or enquiry tools</li><li>Page titles, descriptions, mobile testing, domain setup and a practical handover</li></ul>
-          <a class="textlink" href="#web-example">See the website example <svg class="i" aria-hidden="true"><use href="#down"/></svg></a>
+          <a class="textlink" href="#oakline">Try the wardrobe planner <svg class="i" aria-hidden="true"><use href="#down"/></svg></a>
         </details>
       </article>
       <article class="service">
@@ -87,7 +88,25 @@
   </section>
   <section class="wrap section" id="examples" aria-labelledby="workTitle">
     <div class="section-head"><h2 id="workTitle">Sample work<span>.</span></h2>
-      <p>Explore a working design concept and a fictional tender brief. Both show what you can expect while keeping client work private.</p></div>
+      <p>Try a wardrobe planner, explore an architecture portfolio or read a sample tender brief. Each example uses a fictional business or project.</p></div>
+    <article class="oak-feature" id="oakline" aria-labelledby="oak-title">
+      <div class="oak-copy">
+        <p class="oak-kicker">Interactive demo</p>
+        <h3 id="oak-title">Oakline wardrobe planner</h3>
+        <p class="oak-description">Choose a finish, then adjust the size and layout for an instant sample price.</p>
+        <div class="oak-finishes" role="group" aria-label="Preview a finish" hidden>
+          <button type="button" aria-label="Natural oak" aria-pressed="true" data-finish="oak"></button>
+          <button type="button" aria-label="Smoked walnut" aria-pressed="false" data-finish="walnut"></button>
+          <button type="button" aria-label="Sage" aria-pressed="false" data-finish="sage"></button>
+          <button type="button" aria-label="Chalk" aria-pressed="false" data-finish="chalk"></button>
+          <span aria-live="polite">Natural oak</span>
+        </div>
+        <a class="button primary" href="oakline/?finish=oak">Open planner <svg class="i" aria-hidden="true"><use href="#next"/></svg></a>
+      </div>
+      <a class="oak-visual" href="oakline/?finish=oak" tabindex="-1" aria-hidden="true">
+        <img src="oakline/oak.webp" width="1360" height="824" alt="" loading="lazy" decoding="async">
+      </a>
+    </article>
     <div class="pair examples">
       <a class="example" id="web-example" href="concept/">
         <div class="frame web-frame">
