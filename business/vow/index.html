@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vow &amp; Vine · Wedding seating planner | CY-MUN Business</title>
+<meta name="description" content="Arrange tables, seat your guests and print your wedding seating plan with a private, interactive floor map.">
+<meta property="og:image" content="https://cy-mun.com/business/vow/preview.webp">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<link rel="icon" href="../mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="venue.css">
+<script defer src="venue.js"></script>
+</head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="0 0 42 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 46Q25 37 23 10m-3 20Q16 18 5 17q1 10 15 13Zm-6 10q8-11 22-12-5 10-22 12Zm9-17Q26 10 39 9q-3 11-16 14ZM22 17Q13 10 20 1q8 6 2 16Z"/></g></svg>Vow <i>&amp;</i> Vine</div>
+ <a href="../#vow">← CY-MUN Business</a>
+</header>
+<main>
+ <section class="layout" aria-label="Wedding reception floor plan">
+  <div class="room"><canvas id="floor" width="2400" height="1920" role="img" aria-label="Illustrated wedding reception floor plan with a couple’s table at the top"></canvas><div id="spots"></div></div>
+  <div class="help"><span>Drag to move or swap tables. Tap to seat guests.</span><button id="arrange">↺ &nbsp; Reset layout</button></div>
+ </section>
+ <section class="planner">
+  <p class="eyebrow">Wedding reception</p>
+  <h1>Seating <i>plan</i></h1>
+  <div class="block">
+   <div class="line"><label for="count">Guests <small>Excluding the couple</small></label><div class="step"><button id="down" aria-label="Remove one guest">−</button><input id="count" type="number" min="1" max="96" step="1" value="46" inputmode="numeric" required><button id="up" aria-label="Add one guest">+</button></div></div>
+   <div class="line"><span>Seats per table</span><div class="options" role="group" aria-label="Seats per table"><button aria-pressed="false">6</button><button aria-pressed="true">8</button><button aria-pressed="false">10</button><button aria-pressed="false">12</button></div></div>
+   <p id="warn" role="status"></p>
+  </div>
+  <div class="stats" aria-live="polite">
+    <div><strong id="ntables"></strong>Guest tables</div>
+    <div><strong id="capacity"></strong>Guest seats</div>
+    <div><strong id="spare"></strong>Spare seats</div>
+  </div>
+  <p class="note">The couple’s table seats two more. Layouts are illustrative and can be adjusted to suit your venue.</p>
+  <button class="wide" id="list"><span>Guest list</span><span id="assigned"></span><b><svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></b></button>
+  <button class="wide primary" id="print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 9V3h12v6M6 17H2V9h20v8h-4M6 14h12v7H6zM17 11.5h2"/></svg>Print / Save PDF</button>
+  <p class="note">Your guest list stays in this tab. Print or save your plan before refreshing or leaving.</p>
+ </section>
+ <section id="paper" aria-label="Printable seating list"></section>
+</main>
+<footer><span>A wedding venue demo by CY-MUN Business</span><a href="../?demo=vow#contact">Discuss a similar tool <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a></footer>
+<dialog id="dialog" aria-labelledby="heading">
+ <div class="line"><h2 id="heading"></h2><button id="close" aria-label="Close">×</button></div>
+ <p id="intro"></p>
+ <div id="batch">
+  <label for="title">Plan title</label><input id="title" autocomplete="off" maxlength="60" placeholder="Our wedding">
+  <label for="names">Guest names</label><textarea id="names" autocomplete="off" rows="8" placeholder="One name per line" spellcheck="false"></textarea>
+ </div>
+ <div id="seats"></div>
+ <p id="notice" role="alert"></p>
+ <button class="wide primary" id="save">Save changes</button>
+</dialog>
+</body>
+</html>

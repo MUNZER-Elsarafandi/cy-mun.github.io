@@ -19,9 +19,9 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="preload" href="geist.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="business.css?v=261223tools">
+  <link rel="stylesheet" href="business.css?v=f2248e2dd9">
   <script defer src="larch/larch.js"></script>
-  <script defer src="business.js?v=261223tools"></script>
+  <script defer src="business.js?v=e4377a15ad"></script>
   <script defer src="oakline/preview.js?v=38e8737c37"></script>
 </head>
 <body id="top">
@@ -89,8 +89,14 @@
   </section>
   <section class="wrap section" id="examples" aria-labelledby="workTitle">
     <div class="section-head"><h2 id="workTitle">Sample work<span>.</span></h2>
-      <p>Design a sign, plan a garden office or price a group dinner. Try each example with your own details. The businesses and prices are illustrative.</p></div>
-    <article class="oak-feature" id="oakline" aria-labelledby="oak-title">
+      <p>Try a design tool, arrange a wedding or explore a tender brief. These demos use fictional businesses and sample prices.</p></div>
+    <div id="workFilters" role="group" aria-label="Filter sample work" hidden>
+      <button type="button" data-filter="all" aria-pressed="true">All work</button>
+      <button type="button" data-filter="products" aria-pressed="false">Custom products</button>
+      <button type="button" data-filter="events" aria-pressed="false">Spaces &amp; events</button>
+      <button type="button" data-filter="services" aria-pressed="false">Website &amp; brief</button>
+    </div>
+    <article data-work="products" class="oak-feature" id="oakline" aria-labelledby="oak-title">
       <div class="oak-copy">
         <p class="oak-kicker">Interactive demo</p>
         <h3 id="oak-title">Oakline wardrobe planner</h3>
@@ -109,29 +115,50 @@
       </a>
     </article>
     <div class="workshop" id="tools">
-      <a class="tool-demo" id="glow" href="glow/">
-        <div class="tool-cover"><img loading="lazy" decoding="async" src="glow/studio.png" alt=""><span aria-hidden="true" class="neon-sample">After Hours</span></div>
+      <a class="tool-demo" id="wrap" data-work="products" href="wrap/">
+        <div class="tool-cover"><img loading="lazy" decoding="async" src="wrap/preview.webp" width="800" height="600" alt=""></div>
+        <span class="tool-type">Vehicle wraps</span>
+        <h3>Apex</h3>
+        <p>Try a custom wrap, compare it with the original paint and save an estimate.</p>
+        <span class="textlink">Wrap a car <svg class="i" aria-hidden="true"><use href="#next"/></svg></span>
+      </a>
+      <a class="tool-demo" id="kit" data-work="products" href="kit/">
+        <div class="tool-cover"><img loading="lazy" decoding="async" src="kit/preview.webp" width="800" height="600" alt=""></div>
+        <span class="tool-type">Sports clubs</span>
+        <h3>Matchday</h3>
+        <p>Try club colours, add your crest and price shirts for the whole squad.</p>
+        <span class="textlink">Design a kit <svg class="i" aria-hidden="true"><use href="#next"/></svg></span>
+      </a>
+      <a class="tool-demo" id="vow" data-work="events" href="vow/">
+        <div class="tool-cover"><img loading="lazy" decoding="async" src="vow/preview.webp" width="800" height="600" alt=""></div>
+        <span class="tool-type">Wedding venues</span>
+        <h3>Vow &amp; Vine</h3>
+        <p>Arrange tables, assign guests to seats and print a plan for the venue.</p>
+        <span class="textlink">Plan the seating <svg class="i" aria-hidden="true"><use href="#next"/></svg></span>
+      </a>
+      <a class="tool-demo" id="glow" data-work="products" href="glow/">
+        <div class="tool-cover"><img loading="lazy" decoding="async" src="glow/cover.webp" alt=""><span aria-hidden="true" class="neon-sample">After Hours</span></div>
         <span class="tool-type">Sign makers</span>
         <h3>Glowroom</h3>
         <p>Preview a neon sign on your own wall, check the price and save the image.</p>
         <span class="textlink">Design a sign <svg class="i" aria-hidden="true"><use href="#next"/></svg></span>
       </a>
-      <a class="tool-demo" id="larch" href="larch/">
+      <a class="tool-demo" id="larch" data-work="events" href="larch/">
         <div class="tool-cover"><canvas id="scene" data-larch-preview width="2000" height="1440" role="img" aria-label="Larch garden studio"></canvas></div>
         <span class="tool-type">Garden rooms</span>
         <h3>Larch Garden Studio</h3>
         <p>Size a garden office, choose the cladding and print a floor plan with an estimate.</p>
         <span class="textlink">Plan a studio <svg class="i" aria-hidden="true"><use href="#next"/></svg></span>
       </a>
-      <a class="tool-demo" id="supper" href="supper/">
-        <div class="tool-cover"><img loading="lazy" decoding="async" src="supper/feast.png" alt=""></div>
+      <a class="tool-demo" id="supper" data-work="events" href="supper/">
+        <div class="tool-cover"><img loading="lazy" decoding="async" src="supper/cover.webp" alt=""></div>
         <span class="tool-type">Restaurants</span>
         <h3>The Long Table</h3>
         <p>Compare menus for a group, count dietary requests and see the cost per guest.</p>
         <span class="textlink">Plan a dinner <svg class="i" aria-hidden="true"><use href="#next"/></svg></span>
       </a>
     </div>
-    <div class="pair examples">
+    <div class="pair examples" data-work="services">
       <a class="example" id="web-example" href="concept/">
         <div class="frame web-frame">
           <div class="browser"><div class="browser-bar"><i></i><i></i><i></i></div><img src="fenn.webp" loading="lazy" alt="Preview of a website concept for Fenn Architecture" width="1200" height="760"></div>

@@ -21,6 +21,29 @@
     }
   });
   get('#year').textContent = Math.max(2026, new Date().getFullYear());
+  const filters = get('#workFilters');
+  const projects = Array.from(document.querySelectorAll('#examples [data-work]'));
+  const choices = filters.querySelectorAll('[data-filter]');
+  function showWork(group) {
+    for (const project of projects) project.hidden = group !== 'all' && project.dataset.work !== group;
+    get('#tools').hidden = group === 'services';
+    for (const choice of choices) choice.setAttribute('aria-pressed',String(choice.dataset.filter === group));
+  }
+  for (const choice of choices) {
+    choice.addEventListener('click', () => {
+      showWork(choice.dataset.filter);
+      if (location.hash && location.hash !== '#examples') history.replaceState(null, '', location.pathname + '#examples');
+    });
+  }
+  filters.hidden = false;
+  function revealWork() {
+    const target = document.getElementById(location.hash.slice(1));
+    if (target && target.closest('#examples') && target.closest('[hidden]')) {
+      showWork('all');
+      target.scrollIntoView();
+    }
+  }
+  window.addEventListener('hashchange', revealWork);
   const dialog = get('#enquiry');
   if (typeof dialog.showModal !== 'function') return;
   const topic = get('#topic');
@@ -99,6 +122,10 @@
     window.location.href = url;
   });
   const demoNames = new Map([
+    ['kit', 'Matchday kit designer'],
+    ['vow', 'Vow & Vine wedding seating planner'],
+    ['wrap', 'Apex car wrap studio'],
+    ['oakline', 'Oakline wardrobe planner'],
     ['glow', 'Glowroom neon sign designer'],
     ['larch', 'Larch garden studio planner'],
     ['supper', 'Long Table group dining planner']

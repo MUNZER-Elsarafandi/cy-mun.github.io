@@ -1,0 +1,91 @@
+@font-face{font-family:Geist;src:url(../geist.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:League;src:url(../glow/tall.woff) format('woff');font-display:swap}
+*{box-sizing:border-box}
+:root{--accent:#c5fc4e;--ink:#171a16;--muted:#60655d;--rule:#dadfd6}
+body{margin:0;color:var(--ink);background:#fafbf8;font:16px/1.45 Geist,Arial,sans-serif;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+.wrap{width:min(91%,1350px);margin:auto}
+header .wrap,.heading,footer,.brand,.summary,.logos,.meta,.buttons,.toggle,button{display:flex;align-items:center}
+header .wrap,.heading,footer,.summary,.meta{justify-content:space-between}
+header{background:var(--ink);color:white}
+header .wrap{height:74px}
+.brand,h1,#total{font:400 29px/1.1 League,Impact,sans-serif;letter-spacing:-.02em;text-transform:uppercase}
+.brand{gap:9px;transform:skewX(-6deg)}
+.brand svg{height:24px;color:var(--accent)}
+a{color:inherit;text-decoration:none;font-size:14px}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+button,input{font:inherit;color:inherit}
+button{border:none;background:none;cursor:pointer;justify-content:center;min-height:44px;font-weight:580;font-size:14px;padding:0;gap:8px}
+button:hover{opacity:.82}
+:focus-visible{outline:3px solid #197de4;outline-offset:3px}
+.heading{margin:35px 0 24px}
+h1{font-size:clamp(44px,4.7vw,72px);margin:0}
+h1 span{color:#06855c}
+.studio{display:grid;grid-template-columns: minmax(0,1.8fr) minmax(395px,1fr);align-items:start;gap:clamp(32px,4vw,70px)}
+.view{position:sticky;top:16px}
+.scene{position:relative;background:#e6e9e3;border-radius:20px;overflow:hidden;padding:40px 0 10px}
+.toggle{position:absolute;z-index:1;top:16px;left:50%;transform:translateX(-50%);border-radius:24px;background:white;padding:3px}
+.toggle button{padding:0 20px;min-height:35px;border-radius:24px;font-size:13px}
+.toggle [aria-pressed=true]{color:white;background:var(--ink)}
+canvas{display:block;width:100%;height:auto;margin:auto}
+.meta{position:absolute;bottom:15px;left:18px;right:18px;font-size:12px;letter-spacing:.07em;color:#565951;font-weight:550;text-transform:uppercase}
+.buttons{gap:11px;margin:17px 0 8px}
+.buttons button{flex:1;background:var(--ink);color:white;min-height:51px;border-radius:11px;font-size:15px}
+.buttons button:last-child{background:var(--accent);color:var(--ink)}
+.buttons svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.note,.logos span,#fileWarn,footer{font-size:13px;color:var(--muted);margin:0}
+#fileWarn{color:#9e2525}
+fieldset{padding:0;border:0;margin:0 0 21px;min-width:0}
+legend,label{display:block;font-weight:610;font-size:15px;padding:0;margin:0 0 10px;width:100%}
+legend span{font-size:13px;color:var(--muted);float:right;font-weight:450}
+.colours,.styles,.sizes,.names{display:grid;gap:9px}
+.colours,.sizes{grid-template-columns:repeat(6,minmax(0,1fr))}
+.colours{gap:4px;justify-items:center}
+.colours button{width:100%}
+.colours svg{display:block;width:34px;height:34px;border-radius:50%;box-shadow:0 0 0 1px #0001}
+.colours [aria-pressed=true] svg{outline:2px solid var(--ink);outline-offset:3px}
+.styles{grid-template-columns:repeat(3,minmax(0,1fr))}
+.styles button{border:1px solid #cbd0c8;background:white;border-radius:10px;font-size:13px;gap:8px;min-height:49px}
+.styles button[aria-pressed=true]{border:2px solid var(--ink);background:#f0f3ed}
+.styles svg{width:23px;height:23px;border-radius:5px}
+.names{grid-template-columns:minmax(0,1fr) 28%;gap:13px}
+.club{grid-column:span 2}
+.names label{margin-bottom:6px}
+input{display:block;width:100%;border:1px solid #cbd0c8;background:#fff;border-radius:9px;padding:0 13px;height:45px}
+#url{margin-top:8px}
+.logos{margin:8px 0 3px;gap:14px;flex-wrap:wrap}
+.logos span{font-size:12px;margin-left:auto}
+.logos button{text-decoration:underline;text-underline-offset:3px;color:#0c6d51}
+.order{border-top:1px solid var(--rule);margin:19px 0 0}
+.order legend{float:left;padding-top:20px}
+.sizes{clear:both}
+.sizes label{font-size:12px;text-align:center;color:#50554d;font-weight:530;letter-spacing:.035em}
+.sizes input{font-size:16px;color:var(--ink);appearance:textfield;text-align:center;padding:0;margin-top:5px}
+.sizes input::-webkit-inner-spin-button,.sizes input::-webkit-outer-spin-button{appearance:none}
+.sizes input:invalid{border-color:#b52311}
+.summary{padding:13px 0 11px}
+.summary small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+#total{font-size:40px}
+footer.wrap{margin-top:48px;padding:24px 0 34px;border-top:1px solid var(--rule);gap:10px;flex-wrap:wrap}
+footer a{color:var(--ink);font-weight:600}
+@media(max-width:980px){.studio{grid-template-columns:minmax(0,1.2fr) minmax(340px,1fr);gap:24px}.wrap{width:93%}.styles button{gap:5px}.meta{font-size:10px}.panel .logos span{font-size:11px}}
+@media(max-width:780px){
+ .wrap{width:min(92%,590px)}header .wrap{height:61px}.brand{font-size:22px}.brand svg{height:19px}header a{font-size:12px}
+ .heading{margin:16px 0 12px}h1{font-size:37px}.studio{grid-template-columns:minmax(0,1fr);gap:17px}
+ .view{position:static;background:#fafbf8}.scene{border-radius:14px;padding:35px 0 7px}
+ .toggle{top:8px}.toggle button{min-height:31px;padding:0 17px;font-size:12px}
+ .meta{left:10px;right:10px;bottom:9px;letter-spacing:.035em}
+ .buttons{margin:10px 0 7px}.buttons button{font-size:14px;min-height:44px}
+ .note{font-size:12px}.logos{row-gap:0}.logos span{margin-left:0}.styles button{font-size:12px}
+ .styles svg{width:18px;height:18px}.sizes{gap:5px}.colours svg{width:30px;height:30px}
+ .order{margin-top:16px}footer.wrap{margin-top:28px}
+}
+@media(max-width:780px) and (min-height:690px){
+ .view{position:sticky;top:0;z-index:2;padding:5px 0 8px}
+ canvas{width:min(100%,42svh)}.scene{padding:30px 0 5px}
+ .meta{bottom:8px;font-size:9px}.toggle{top:5px}
+ .buttons{margin:6px 0}.buttons button{min-height:39px}
+}
+@media(max-width:365px){.styles{gap:4px}.styles button{font-size:11px;gap:4px}.brand{font-size:20px;gap:5px}.brand svg{height:16px}header a{font-size:11px}.buttons button{font-size:13px}}
+
+.diagonal{vertical-align:-2px}

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f6f6f3">
+  <title>Apex · Car wrap studio | CY-MUN Business</title>
+  <meta name="description" content="Try a colour, compare finishes against the original car and download a sample wrap estimate. An interactive CY-MUN Business demo for vehicle wrapping studios.">
+  <meta property="og:image" content="https://cy-mun.com/business/wrap/preview.webp">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; script-src 'self'; style-src 'self'; object-src 'none'; form-action 'none'; connect-src 'none'">
+  <link rel="icon" href="../mark.svg" type="image/svg+xml">
+  <link rel="preload" href="coupe.webp" as="image">
+  <link rel="stylesheet" href="studio.css">
+  <script defer src="studio.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="compareIcon" viewBox="0 0 24 24"><path d="M12 2v20M9 5H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h5M15 5h5a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-5"/></symbol>
+  <symbol id="resetIcon" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></symbol>
+  <symbol id="linkIcon" viewBox="0 0 24 24"><path d="m9 15 6-6m-5-2 2-2a5 5 0 0 1 7 7l-2 2m-3 3-2 2a5 5 0 0 1-7-7l2-2"/></symbol>
+  <symbol id="saveIcon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+</svg>
+<header>
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 52 34"><path fill="#fa5523" d="M0 32 19 2h10L10 32zm15 0L34 2h4l14 30H39l-5-12-7 12z"/></svg>APEX</div>
+  <a href="../#wrap"><span aria-hidden="true">←</span> CY-MUN Business</a>
+</header>
+<main>
+ <section class="view" aria-label="Car preview">
+  <div id="studio">
+    <img id="car" src="coupe.webp" width="1448" height="1086" alt="Original cobalt blue sports coupé">
+    <canvas id="finish" width="1448" height="1086" role="img" aria-label="Custom wrap preview"></canvas>
+    <div id="compareUI" hidden>
+      <div id="rail"><span>‹ ›</span></div>
+      <span class="before">Original</span><span class="after">Wrapped</span>
+      <input id="divider" aria-label="Original car on the left, wrap on the right" type="range" min="0" max="100" value="50">
+    </div>
+    <div class="toolbar">
+      <button type="button" id="compare" aria-pressed="false" disabled><svg aria-hidden="true"><use href="#compareIcon"/></svg>Compare</button>
+    </div>
+    <div class="plate"><div class="caption"><div class="dot" id="chip"></div><span id="spec" aria-live="polite">Sunset orange · Gloss</span></div><span>Sport coupé</span></div>
+  </div>
+  <p id="photoNotice" role="status">Drag the divider in Compare mode to see the original paint.</p>
+ </section>
+ <section class="panel" aria-label="Configure a wrap">
+  <div class="row heading"><h1>Wrap studio</h1><button id="reset"><svg aria-hidden="true"><use href="#resetIcon"/></svg>Reset</button></div>
+  <div class="row colourLabel"><h2 id="colourTitle">Body colour</h2><output id="colourName">Sunset orange</output></div>
+  <div id="palette" role="group" aria-labelledby="colourTitle"></div>
+  <div class="row colourTools">
+    <label class="picker"><span class="wheel"></span>Custom colour<input id="custom" aria-label="Custom colour" type="color" value="#ff6019"></label>
+    <label class="hex">#<input id="hex" aria-label="Six-digit hex colour" autocomplete="off" spellcheck="false" maxlength="7" value="FF6019"></label>
+  </div>
+  <p class="warning" id="warning" role="alert" hidden>Enter a six-digit hex colour, for example FF6019.</p>
+  <div class="separator"></div>
+  <h2 id="finishTitle">Finish</h2>
+  <div class="finishButtons" role="group" aria-labelledby="finishTitle">
+    <button data-coat="gloss" aria-pressed="true">Gloss</button><button data-coat="satin" aria-pressed="false">Satin</button><button data-coat="matte" aria-pressed="false">Matte</button>
+  </div>
+  <div class="extras">
+    <label><input id="mirror" type="checkbox"><span>Black mirror caps</span><span>+€85</span></label>
+    <label><input id="rims" type="checkbox"><span>Graphite wheel finish</span><span>+€320</span></label>
+  </div>
+  <div class="separator"></div>
+  <details>
+    <summary><span>Sample estimate <span class="expand" aria-hidden="true"></span></span><strong id="price" aria-live="polite">€1,850</strong></summary>
+    <div class="line"><span>Full body wrap</span><span>€1,850</span></div>
+    <div class="line"><span id="coatLabel">Gloss finish</span><span id="coatPrice">Included</span></div>
+    <div class="line"><span>Extras</span><span id="extrasCost">€0</span></div>
+  </details>
+  <div class="actions">
+    <button id="save" disabled><svg aria-hidden="true"><use href="#saveIcon"/></svg>Save design</button>
+    <button id="share"><svg aria-hidden="true"><use href="#linkIcon"/></svg>Copy link</button>
+  </div>
+  <div id="feedback" aria-live="polite"></div><input id="fallback" readonly hidden aria-label="Design link">
+  <p class="note">Illustrative prices and finishes. A wrap shop would confirm colour samples and a final quote in person.</p>
+ </section>
+</main>
+<footer><span>Vehicle graphics demo by CY-MUN Business</span><a href="../?demo=wrap#contact">Discuss a similar tool <svg class="diagonal" aria-hidden="true" viewBox="0 0 16 16" width="15" height="15"><path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a></footer>
+</body>
+</html>
