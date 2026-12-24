@@ -19,9 +19,9 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="preload" href="geist.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="business.css?v=f2248e2dd9">
+  <link rel="stylesheet" href="business.css?v=brief2412">
   <script defer src="larch/larch.js"></script>
-  <script defer src="business.js?v=e4377a15ad"></script>
+  <script defer src="business.js?v=brief2412"></script>
   <script defer src="oakline/preview.js?v=38e8737c37"></script>
 </head>
 <body id="top">
@@ -90,6 +90,18 @@
   <section class="wrap section" id="examples" aria-labelledby="workTitle">
     <div class="section-head"><h2 id="workTitle">Sample work<span>.</span></h2>
       <p>Try a design tool, arrange a wedding or explore a tender brief. These demos use fictional businesses and sample prices.</p></div>
+    <details id="planner" hidden>
+      <summary>Build your project brief</summary>
+      <div class="planGrid">
+        <div><label for="goal">What should the project do?</label>
+        <select id="goal"></select>
+        <label for="timing">When do you need it?</label>
+        <select id="timing"><option>Flexible</option><option>Within a month</option><option>In 1–3 months</option><option>Later this year or next</option></select></div>
+        <div><fieldset><legend>Choose your priorities</legend><div id="priorities"></div></fieldset>
+        <div class="planActions"><button type="button" class="button primary" id="reviewPlan">Review enquiry</button><a id="sampleLink"></a></div>
+        <small>Nothing is sent automatically.</small></div>
+      </div>
+    </details>
     <div id="workFilters" role="group" aria-label="Filter sample work" hidden>
       <button type="button" data-filter="all" aria-pressed="true">All work</button>
       <button type="button" data-filter="products" aria-pressed="false">Custom products</button>
