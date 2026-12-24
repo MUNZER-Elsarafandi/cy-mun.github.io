@@ -337,3 +337,19 @@ textarea::placeholder{color:#6a7382}
   #workFilters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:20px}
   #workFilters button{font-size:clamp(12px,3.55vw,14px);padding:6px}
 }
+
+
+#planner{background:var(--wash);border:1px solid var(--line);border-radius:16px;margin:0 0 24px;padding:0 clamp(16px,3vw,32px)}
+#planner summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-size:19px;font-weight:600;padding:18px 0;list-style:none}
+#planner summary::-webkit-details-marker{display:none}
+#planner summary:after{content:"+";font:26px Arial;color:var(--blue)}
+#planner[open] summary:after{content:"−"}
+.planGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px 6%;padding:8px 0 24px}
+#planner label,#planner legend{display:block;font-size:15px;font-weight:600;margin:0 0 7px;padding:0}
+#planner select+label{margin-top:18px}
+#planner fieldset{margin:0;padding:0;border:none;min-width:0}
+#priorities label{display:flex;gap:10px;align-items:center;font-weight:400;cursor:pointer;min-height:32px;margin:0}
+#priorities input{width:18px;height:18px;margin:0;accent-color:var(--blue)}
+.planActions{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:16px 0 8px}
+#sampleLink{color:var(--blue);text-decoration:underline;text-underline-offset:4px}
+#planner small{color:var(--muted)}
