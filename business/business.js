@@ -140,3 +140,49 @@
     message.setSelectionRange(message.value.length, message.value.length);
   }
 })();
+
+document.addEventListener('DOMContentLoaded',()=>{
+  const plans=[
+    ['Price fitted furniture','Oakline','oakline/','Finish previews','Custom dimensions','Live pricing'],
+    ['Preview vehicle wraps','Apex','wrap/','Colour options','Before and after view','Saved estimates'],
+    ['Design team kits','Matchday','kit/','Crest upload','Team colours','Bulk pricing'],
+    ['Plan wedding seating','Vow & Vine','vow/','Table layouts','Guest assignments','Printable plans'],
+    ['Design custom signs','Glowroom','glow/','Wall photo preview','Size pricing','Image export'],
+    ['Plan garden rooms','Larch','larch/','Floor plans','Cladding options','Cost estimates'],
+    ['Plan group dining','The Long Table','supper/','Menu comparison','Dietary requests','Per-person costs'],
+    ['Showcase my services','Fenn','concept/','Project gallery','Service pages','Enquiry form'],
+    ['Find relevant tenders','sample brief (PDF)','brief.pdf','Sector and location filters','Eligibility review','Deadline tracking']
+  ];
+  const el=id=>document.getElementById(id);
+  const goal=el('goal'), list=el('priorities'), sample=el('sampleLink');
+  const groups=plans.map(([title,name,path,...items],i)=>{
+    goal.add(new Option(title,i));
+    return items.map(item=>{
+      const label=document.createElement('label'), box=document.createElement('input');
+      box.type='checkbox';box.value=item;label.append(box,item);return label;
+    });
+  });
+  function render(){
+    const [,name,path]=plans[goal.value];
+    list.replaceChildren(...groups[goal.value]);
+    sample.href=path;sample.textContent='View '+name;
+  }
+  goal.onchange=render;render();
+  el('planner').hidden=false;
+  if(location.hash==='#planner') el('planner').open=true;
+  const last=new Map();
+  el('reviewPlan').onclick=()=>{
+    const [title,name,path]=plans[goal.value], topic=el('topic'), msg=el('message');
+    topic.value=path==='brief.pdf'?'tender':'web';
+    topic.dispatchEvent(new Event('change'));
+    const selected=Array.from(list.querySelectorAll('input:checked'),box=>box.value);
+    const brief=['Please quote for a project similar to '+name+'.','Goal: '+title+'.',selected.length?'Priorities: '+selected.join(', ')+'.':'','Timing: '+el('timing').value+'.'].filter(Boolean).join('\n');
+    if(!msg.value.trim()||msg.value===last.get(topic.value)){msg.value=brief;last.set(topic.value,brief)}
+    else if(!msg.value.includes(brief)){
+      const combined=msg.value+'\n\n'+brief;
+      if(combined.length<=msg.maxLength)msg.value=combined;
+      else el('feedback').textContent='Your existing text was kept. Shorten it to make room for the brief.';
+    }
+    el('enquiry').showModal();msg.focus();
+  };
+});
