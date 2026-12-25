@@ -353,3 +353,6 @@ textarea::placeholder{color:#6a7382}
 .planActions{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:16px 0 8px}
 #sampleLink{color:var(--blue);text-decoration:underline;text-underline-offset:4px}
 #planner small{color:var(--muted)}
+
+/* Interactive portfolio concept cards */
+.mend-cover,.staywell-cover{height:100%;min-height:180px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;text-align:center;line-height:1.04;letter-spacing:-.04em;font-size:26px}.mend-cover{background:#d8e4d3;color:#234737}.mend-cover span{font-size:64px;color:#316b52}.staywell-cover{background:linear-gradient(145deg,#d9eee7,#b6d6cf);color:#20585d}.staywell-cover span{font-size:64px}
